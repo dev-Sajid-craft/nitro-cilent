@@ -37,11 +37,11 @@ public class NitroClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
         menuKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.nitroclient.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
+                new KeyMapping("key.nitroclient.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
 
         for (Module module : ModuleManager.all()) {
             KeyMapping key = KeyMappingHelper.registerKeyMapping(
-                    new KeyMapping("key.nitroclient.toggle." + module.id(), InputConstants.Type.KEYSYM,
+                    new KeyMapping("key.nitroclient.toggle." + module.id(), InputConstants.Type.KEYBOARD,
                             InputConstants.UNKNOWN.getValue(), category));
             TOGGLE_KEYS.put(module, key);
         }

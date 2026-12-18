@@ -20,7 +20,6 @@ public class Performance extends Module {
     private final Setting entityDistance = toggleSetting("Short entity distance", true);
     private final Setting minimalParticles = toggleSetting("Minimal particles", true);
     private final Setting noClouds = toggleSetting("No clouds", true);
-    private final Setting fastGraphics = toggleSetting("Fast graphics", true);
     private final Setting noShadows = toggleSetting("No entity shadows", true);
 
     /** option name -> a restore action's previous value */
@@ -44,9 +43,6 @@ public class Performance extends Module {
         }
         if (noClouds.asBool()) {
             apply(o, "cloudStatus", "OFF");
-        }
-        if (fastGraphics.asBool()) {
-            apply(o, "graphicsMode", "FAST");
         }
         if (noShadows.asBool()) {
             apply(o, "entityShadows", Boolean.FALSE);

@@ -94,9 +94,6 @@ public final class ModuleManager {
                 guard(m, () -> m.onFrame(mc, partialTick));
             }
         }
-        if (mc.options.hideGui) {
-            return;
-        }
         for (Module m : MODULES) {
             if (m.isEnabled()) {
                 guard(m, () -> m.onHud(canvas, mc, partialTick));
