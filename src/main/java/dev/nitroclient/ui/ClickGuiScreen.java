@@ -20,8 +20,8 @@ import java.util.Set;
 
 /**
  * Window-style menu: one draggable window per category (like Wurst).
- * - Left-click a module to turn it on/off.
- * - Right-click a module to open its settings (toggles, sliders and a Reset button).
+ * - Click a module (left or right mouse button) to turn it on/off; its whole row turns blue while it is on.
+ * - Click the small arrow at the right of a module (or use the middle button) to open its settings.
  * - Mouse wheel scrolls a window that is taller than the screen; drag a title bar to move it.
  * Windows are clamped to the screen and text is shortened to fit, so nothing is ever half cut off.
  */
@@ -30,6 +30,9 @@ public class ClickGuiScreen extends Screen {
     private static final int PANEL_BG = 0xD0101018;
     private static final int TITLE_BG = 0xFF0A0A12;
     private static final int ROW_HOVER = 0x30FFFFFF;
+    private static final int ENABLED_BG = 0xFF1E64F0;
+    private static final int ENABLED_BG_HOVER = 0xFF3D80FF;
+    private static final int ARROW_ZONE = 14;
     private static final int TEXT = 0xFFD8D8D8;
     private static final int TEXT_DIM = 0xFF9A9AA6;
     private static final int GREEN = 0xFF55FF55;
@@ -175,7 +178,7 @@ public class ClickGuiScreen extends Screen {
 
         String hint = hovered != null
                 ? hovered.description()
-                : "Left-click: on/off    Right-click: settings    Scroll: scroll    Drag title: move";
+                : "Click: on/off    Arrow >: settings    Scroll: scroll    Drag title: move";
         graphics.text(this.font, fit(hint, this.width - 12), this.width / 2 - Math.min(this.font.width(hint), this.width - 12) / 2,
                 this.height - 34, TEXT_DIM, true);
 
@@ -222,21 +225,23 @@ public class ClickGuiScreen extends Screen {
             Row row = rows.get(i);
             boolean hover = inside(mouseX, mouseY, x, ry, w, rh);
             int ty = ry + (rh - this.font.lineHeight) / 2;
-            if (hover) {
+            if (row.type() == RowType.MODULE && row.module().isEnabled()) {
+                graphics.fill(x, ry, x + w, ry + rh, hover ? ENABLED_BG_HOVER : ENABLED_BG);
+            } else if (hover) {
                 graphics.fill(x, ry, x + w, ry + rh, ROW_HOVER);
             }
             switch (row.type()) {
                 case MODULE -> {
                     Module m = row.module();
                     boolean on = m.isEnabled();
-                    if (on) {
-                        graphics.fill(x, ry, x + 2, ry + rh, ACCENT);
-                    }
                     boolean hasSettings = !m.settings().isEmpty();
-                    int textWidth = w - 10 - (hasSettings ? 10 : 0);
-                    graphics.text(this.font, fit(m.name(), textWidth), x + 6, ty, on ? ACCENT : TEXT, true);
+                    int textWidth = w - 10 - (hasSettings ? ARROW_ZONE : 0);
+                    graphics.text(this.font, fit(m.name(), textWidth), x + 6, ty, on ? 0xFFFFFFFF : TEXT, true);
                     if (hasSettings) {
-                        graphics.text(this.font, EXPANDED.contains(m) ? "v" : ">", x + w - 10, ty, TEXT_DIM, true);
+                        graphics.fill(x + w - ARROW_ZONE, ry + 2, x + w - ARROW_ZONE + 1, ry + rh - 2, 0x40FFFFFF);
+                        boolean overArrow = hover && mouseX >= x + w - ARROW_ZONE;
+                        graphics.text(this.font, EXPANDED.contains(m) ? "v" : ">", x + w - ARROW_ZONE + 4, ty,
+                                overArrow ? 0xFFFFFFFF : (on ? 0xFFDDE8FF : TEXT_DIM), true);
                     }
                     if (hover) {
                         hovered = m;
@@ -278,13 +283,13 @@ public class ClickGuiScreen extends Screen {
         double my = event.y();
         int button = event.button();
 
-        if (button == 0 && inside(mx, my, resetAllX(), buttonY(), 80, 14)) {
+        if (button <= 1 && inside(mx, my, resetAllX(), buttonY(), 80, 14)) {
             for (Module module : ModuleManager.all()) {
                 module.resetSettings();
             }
             return true;
         }
-        if (button == 0 && inside(mx, my, closeX(), buttonY(), 80, 14)) {
+        if (button <= 1 && inside(mx, my, closeX(), buttonY(), 80, 14)) {
             this.onClose();
             return true;
         }
@@ -299,7 +304,7 @@ public class ClickGuiScreen extends Screen {
             ORDER.add(category);
 
             if (my < pos[1] + titleHeight()) {
-                if (button == 0) {
+                if (button <= 1) {
                     draggingPanel = category;
                     dragOffsetX = (int) mx - pos[0];
                     dragOffsetY = (int) my - pos[1];
@@ -322,21 +327,23 @@ public class ClickGuiScreen extends Screen {
     private void clickRow(Row row, int button, double mx, int panelX) {
         switch (row.type()) {
             case MODULE -> {
-                if (button == 0) {
-                    row.module().toggle();
-                } else if (button == 1 && !row.module().settings().isEmpty()) {
+                boolean hasSettings = !row.module().settings().isEmpty();
+                boolean onArrow = hasSettings && mx >= panelX + panelWidth - ARROW_ZONE;
+                if (hasSettings && (onArrow || button == 2)) {
                     if (!EXPANDED.remove(row.module())) {
                         EXPANDED.add(row.module());
                     }
+                } else if (button <= 1) {
+                    row.module().toggle();
                 }
             }
             case TOGGLE -> {
-                if (button == 0) {
+                if (button <= 1) {
                     row.setting().flip();
                 }
             }
             case SLIDER -> {
-                if (button == 0) {
+                if (button <= 1) {
                     draggingSlider = row.setting();
                     sliderLeft = panelX + 6;
                     sliderWidth = panelWidth - 10;
@@ -344,7 +351,7 @@ public class ClickGuiScreen extends Screen {
                 }
             }
             case RESET -> {
-                if (button == 0) {
+                if (button <= 1) {
                     row.module().resetSettings();
                 }
             }
