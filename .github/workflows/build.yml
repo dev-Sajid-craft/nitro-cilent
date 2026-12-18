@@ -62,7 +62,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false --target d536d3b \
+            gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false --target d536d3b0a0877bb295348a6c643c76a064e6d7db \
+              --title "Nitro Client 1.0.0 (old build)" \
+              --notes "First working build for Minecraft 26.3 (Fabric): old menu, includes Anti Miss Click. Needs Fabric API 0.165.0+26.3." \
+            || gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false \
               --title "Nitro Client 1.0.0 (old build)" \
               --notes "First working build for Minecraft 26.3 (Fabric): old menu, includes Anti Miss Click. Needs Fabric API 0.165.0+26.3."
           fi
