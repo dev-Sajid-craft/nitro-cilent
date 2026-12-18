@@ -1,6 +1,8 @@
 # Nitro Client
 
 Fabric client mod for Minecraft Java **26.3** (Java 25, Fabric Loader 0.19.5+, Fabric API 0.165.0+26.3).
+
+**Downloads:** see [Releases](../../releases) — the newest version (1.0.2) is on top, the old 1.0.0 build is still there.
 Meant for singleplayer, your own server and PvP-bot testing. Most public servers ban these modules.
 
 ## Menu

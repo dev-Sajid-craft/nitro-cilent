@@ -48,10 +48,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          # Rebuilds of the same version replace that release only; other versions stay untouched.
+          gh release delete "v$VERSION" --yes --cleanup-tag 2>/dev/null || true
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest "$JAR" \
-            --title "Nitro Client (latest build)" \
-            --notes "Nitro Client for Minecraft 26.3 (Fabric). Download the .jar below and put it in your mods folder together with Fabric API 0.165.0+26.3."
+          gh release create "v$VERSION" "$JAR" --latest \
+            --title "Nitro Client $VERSION" \
+            --notes "Nitro Client $VERSION for Minecraft 26.3 (Fabric). Put the .jar in your mods folder together with Fabric API 0.165.0+26.3. Older versions are listed under Releases."
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Copy jar to the jar branch
         run: |
@@ -59,7 +63,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan jar
           git rm -rf . >/dev/null 2>&1 || true
-          cp /tmp/nitroclient.jar ./nitroclient-1.0.0.jar
-          git add nitroclient-1.0.0.jar
-          git commit -m "Built jar"
+          cp /tmp/nitroclient.jar "./nitroclient-$VERSION.jar"
+          git add "nitroclient-$VERSION.jar"
+          git commit -m "Built jar $VERSION"
           git push -f origin jar
