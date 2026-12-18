@@ -26,6 +26,11 @@ jobs:
       - name: Build
         run: gradle build --no-daemon
 
+      - name: Print game API shapes (diagnostic)
+        if: always()
+        continue-on-error: true
+        run: bash .github/diagnose.sh
+
       - name: Pick the jar
         run: |
           JAR=$(ls build/libs/nitroclient-*.jar | grep -v -- '-sources' | head -1)
