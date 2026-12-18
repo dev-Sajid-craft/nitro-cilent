@@ -90,6 +90,13 @@ public abstract class Module {
         enabled = value;
     }
 
+    /** Puts every setting of this module back to its default value. */
+    public final void resetSettings() {
+        for (Setting s : settings) {
+            s.reset();
+        }
+    }
+
     protected final Setting number(String settingName, double def, double min, double max, double step) {
         Setting s = Setting.number(settingName, def, min, max, step);
         settings.add(s);
@@ -116,6 +123,10 @@ public abstract class Module {
 
     /** End of every client tick. */
     public void onEndTick(Minecraft mc) {
+    }
+
+    /** Once per frame, right before the camera is set up (best place to change where you look). */
+    public void onPreRender(Minecraft mc, float partialTick) {
     }
 
     /** Once per rendered frame, even when the HUD is hidden. */

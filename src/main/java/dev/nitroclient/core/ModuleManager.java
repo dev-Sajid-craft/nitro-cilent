@@ -1,15 +1,22 @@
 package dev.nitroclient.core;
 
 import dev.nitroclient.modules.combat.AimAssist;
-import dev.nitroclient.modules.combat.AntiMissClick;
 import dev.nitroclient.modules.combat.AutoClicker;
+import dev.nitroclient.modules.combat.AutoTotem;
 import dev.nitroclient.modules.combat.Hitbox;
+import dev.nitroclient.modules.combat.KillAura;
 import dev.nitroclient.modules.combat.NoHitDelay;
+import dev.nitroclient.modules.combat.Reach;
+import dev.nitroclient.modules.combat.ShieldBreaker;
 import dev.nitroclient.modules.combat.WTap;
 import dev.nitroclient.modules.misc.Performance;
 import dev.nitroclient.modules.movement.AutoBridge;
+import dev.nitroclient.modules.movement.AutoSprint;
 import dev.nitroclient.modules.movement.FreeCam;
+import dev.nitroclient.modules.movement.Fly;
 import dev.nitroclient.modules.movement.NoFall;
+import dev.nitroclient.modules.render.Esp;
+import dev.nitroclient.modules.render.Fullbright;
 import dev.nitroclient.modules.render.HudModule;
 import dev.nitroclient.modules.render.XRay;
 import net.minecraft.client.Minecraft;
@@ -29,17 +36,28 @@ public final class ModuleManager {
     }
 
     public static void init() {
-        add(new HudModule());
-        add(new FreeCam());
-        add(new XRay());
+        // Combat (Shield Breaker runs before Kill Aura so it can swap to an axe first)
         add(new AimAssist());
         add(new AutoClicker());
-        add(new AntiMissClick());
-        add(new NoHitDelay());
+        add(new ShieldBreaker());
+        add(new KillAura());
+        add(new AutoTotem());
+        add(new Reach());
         add(new Hitbox());
+        add(new NoHitDelay());
         add(new WTap());
+        // Movement
+        add(new Fly());
+        add(new FreeCam());
+        add(new AutoSprint());
         add(new NoFall());
         add(new AutoBridge());
+        // Render
+        add(new HudModule());
+        add(new XRay());
+        add(new Esp());
+        add(new Fullbright());
+        // Misc
         add(new Performance());
     }
 
@@ -81,6 +99,18 @@ public final class ModuleManager {
         for (Module m : MODULES) {
             if (m.isEnabled()) {
                 guard(m, () -> m.onEndTick(mc));
+            }
+        }
+    }
+
+    /** Called by the camera mixin once per frame, just before the camera is positioned. */
+    public static void preRender(Minecraft mc, float partialTick) {
+        if (!Util.inGame(mc)) {
+            return;
+        }
+        for (Module m : MODULES) {
+            if (m.isEnabled()) {
+                guard(m, () -> m.onPreRender(mc, partialTick));
             }
         }
     }

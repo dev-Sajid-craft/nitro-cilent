@@ -3,6 +3,7 @@
   "package": "dev.nitroclient.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "CameraMixin",
     "EntityMixin"
   ],
   "injectors": {

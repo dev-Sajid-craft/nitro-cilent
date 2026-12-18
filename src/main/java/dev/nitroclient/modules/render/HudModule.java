@@ -36,7 +36,7 @@ public class HudModule extends Module {
         }
 
         int y = 4;
-        canvas.text("NitroClient 1.0", 4, y, 0xFF55FFFF);
+        canvas.text("Nitro Client 1.0", 4, y, 0xFF55FFFF);
         y += 11;
 
         if (showCoords.asBool()) {

@@ -5,30 +5,31 @@ import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Makes other entities easier to target by enlarging the box your crosshair tests against.
- * The actual change is in EntityMixin (getPickRadius). F3 + B still shows the real hitboxes.
+ * Turns on the game's own hitbox display (the same thing F3 + B does) while enabled.
+ * Optionally also makes targets easier to hit by enlarging the box your crosshair tests against.
  */
 public class Hitbox extends Module {
-    private final Setting size = number("Expand", 0.2, 0.0, 1.0, 0.05);
-    private final Setting playersOnly = toggleSetting("Players only", true);
+    private final Setting showBoxes = toggleSetting("Show hitboxes", true);
+    private final Setting expand = number("Expand", 0.0, 0.0, 1.0, 0.05);
+    private final Setting playersOnly = toggleSetting("Expand players only", true);
 
-    private int hookCalls;
-    private int nearTicks;
-    private boolean warned;
+    /** True if this module switched the display on (so it only switches it off again if it did). */
+    private boolean weTurnedItOn;
 
     public Hitbox() {
-        super("Hitbox", Category.COMBAT, "Expands target hitboxes for your crosshair.");
+        super("Hitbox", Category.COMBAT, "Shows entity hitboxes (like F3+B). Optional: expand them.");
     }
 
     /** Called by the mixin. Returns null to leave the vanilla value alone. */
     public static Float radiusFor(Entity entity) {
         Hitbox module = ModuleManager.get(Hitbox.class);
-        if (module == null || !module.isEnabled()) {
+        if (module == null || !module.isEnabled() || module.expand.value() <= 0.0) {
             return null;
         }
         if (entity == Minecraft.getInstance().player || !(entity instanceof LivingEntity)) {
@@ -37,28 +38,38 @@ public class Hitbox extends Module {
         if (module.playersOnly.asBool() && !(entity instanceof Player)) {
             return null;
         }
-        module.hookCalls++;
-        return module.size.asFloat();
+        return module.expand.asFloat();
     }
 
     @Override
     public void onEnable() {
-        hookCalls = 0;
-        nearTicks = 0;
-        warned = false;
+        weTurnedItOn = false;
+        syncDisplay(Util.mc());
+    }
+
+    @Override
+    public void onDisable() {
+        Minecraft mc = Util.mc();
+        if (weTurnedItOn && mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
+            mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+        }
+        weTurnedItOn = false;
     }
 
     @Override
     public void onEndTick(Minecraft mc) {
-        if (warned || hookCalls > 0) {
-            return;
-        }
-        boolean someoneNear = !mc.level.getEntitiesOfClass(LivingEntity.class,
-                mc.player.getBoundingBox().inflate(6.0), e -> e != mc.player).isEmpty();
-        nearTicks = someoneNear ? nearTicks + 1 : 0;
-        if (nearTicks >= 80) {
-            warned = true;
-            Util.chat("Hitbox: the game never asked for pick radius, so the hook did not apply in this version.");
+        syncDisplay(mc);
+    }
+
+    /** Keeps the hitbox display matching the "Show hitboxes" setting while the module is on. */
+    private void syncDisplay(Minecraft mc) {
+        boolean shown = mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES);
+        if (showBoxes.asBool() && !shown) {
+            mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+            weTurnedItOn = true;
+        } else if (!showBoxes.asBool() && shown && weTurnedItOn) {
+            mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+            weTurnedItOn = false;
         }
     }
 }

@@ -1,7 +1,6 @@
 package dev.nitroclient.modules.combat;
 
 import dev.nitroclient.core.Module;
-import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Util;
 import net.minecraft.client.Minecraft;
@@ -62,9 +61,6 @@ public class AutoClicker extends Module {
         HitResult hit = mc.hitResult;
         boolean onEntity = hit != null && hit.getType() == HitResult.Type.ENTITY;
         if (entitiesOnly.asBool() && !onEntity) {
-            return false;
-        }
-        if (ModuleManager.isEnabled(AntiMissClick.class) && (hit == null || hit.getType() == HitResult.Type.MISS)) {
             return false;
         }
         return !(respectCooldown.asBool() && onEntity && p.getAttackStrengthScale(0.0F) < 0.9F);

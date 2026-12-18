@@ -9,6 +9,7 @@ public final class Setting {
     private final double min;
     private final double max;
     private final double step;
+    private final double defaultValue;
     private double value;
 
     private Setting(String name, boolean toggle, double def, double min, double max, double step) {
@@ -17,6 +18,7 @@ public final class Setting {
         this.min = min;
         this.max = max;
         this.step = step;
+        this.defaultValue = def;
         this.value = def;
     }
 
@@ -43,6 +45,14 @@ public final class Setting {
 
     public double value() {
         return value;
+    }
+
+    public double min() {
+        return min;
+    }
+
+    public double max() {
+        return max;
     }
 
     public boolean asBool() {
@@ -73,6 +83,22 @@ public final class Setting {
 
     public void nudge(int direction) {
         set(value + direction * step);
+    }
+
+    /** Position of the value inside its range, 0.0 to 1.0 (used by the slider). */
+    public double fraction() {
+        if (max <= min) {
+            return 0;
+        }
+        return (value - min) / (max - min);
+    }
+
+    public void setFraction(double f) {
+        set(min + Math.max(0, Math.min(1, f)) * (max - min));
+    }
+
+    public void reset() {
+        value = defaultValue;
     }
 
     public String display() {
