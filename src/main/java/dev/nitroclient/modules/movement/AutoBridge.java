@@ -109,7 +109,6 @@ public class AutoBridge extends Module {
                     center.y + face.getStepY() * 0.5,
                     center.z + face.getStepZ() * 0.5);
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, neighbour, false));
-            mc.player.swing(InteractionHand.MAIN_HAND);
             return true;
         }
         return false;

@@ -20,7 +20,17 @@ jobs:
           gradle-version: 9.6.0
 
       - name: Build
+        id: build
         run: gradle build --no-daemon
+        continue-on-error: true
+
+      - name: Print game API shapes (diagnostic)
+        if: steps.build.outcome == 'failure'
+        run: bash .github/diagnose.sh
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Upload jar
         uses: actions/upload-artifact@v4

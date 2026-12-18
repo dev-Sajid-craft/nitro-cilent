@@ -5,7 +5,7 @@ import dev.nitroclient.core.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -73,7 +73,7 @@ public class AimAssist extends Module {
     }
 
     private boolean isValid(LocalPlayer self, LivingEntity e) {
-        if (e == self || !e.isAlive() || e.isSpectator() || e.getType() == EntityType.ARMOR_STAND) {
+        if (e == self || !e.isAlive() || e.isSpectator() || "armor_stand".equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath())) {
             return false;
         }
         return !playersOnly.asBool() || e instanceof Player;
