@@ -2,7 +2,11 @@ name: Build jar
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -20,22 +24,37 @@ jobs:
           gradle-version: 9.6.0
 
       - name: Build
-        id: build
         run: gradle build --no-daemon
-        continue-on-error: true
 
-      - name: Print game API shapes (diagnostic)
-        if: steps.build.outcome == 'failure'
-        run: bash .github/diagnose.sh
+      - name: Pick the jar
+        run: |
+          JAR=$(ls build/libs/nitroclient-*.jar | grep -v -- '-sources' | head -1)
+          echo "JAR=$JAR" >> "$GITHUB_ENV"
+          cp "$JAR" /tmp/nitroclient.jar
+          ls -la "$JAR"
 
-      - name: Fail if build failed
-        if: steps.build.outcome == 'failure'
-        run: exit 1
-
-      - name: Upload jar
+      - name: Upload jar as artifact
         uses: actions/upload-artifact@v4
         with:
           name: nitroclient-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          path: ${{ env.JAR }}
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest "$JAR" \
+            --title "Nitro Client (latest build)" \
+            --notes "Nitro Client for Minecraft 26.3 (Fabric). Download the .jar below and put it in your mods folder together with Fabric API 0.165.0+26.3."
+
+      - name: Copy jar to the jar branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan jar
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/nitroclient.jar ./nitroclient-1.0.0.jar
+          git add nitroclient-1.0.0.jar
+          git commit -m "Built jar"
+          git push -f origin jar
