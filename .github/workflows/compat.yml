@@ -36,3 +36,13 @@ jobs:
           grep -E "error:|\.java:[0-9]+: error|Could not|not found|FAILURE" build.log | sort -u | head -80
           echo "===== error count: $(grep -c 'error:' build.log) ====="
           exit 0
+      - name: Show 26.2 API shapes
+        if: always()
+        continue-on-error: true
+        run: |
+          JAR=$(find "$HOME/.gradle" -name 'minecraft-merged-deobf-*.jar' | head -1)
+          show() { echo "===== $1 ====="; javap -p -cp "$JAR" "$1" | grep -E "${2:-.}" | cut -c1-200; }
+          show 'com.mojang.blaze3d.platform.InputConstants$Type' 'static|KEY|MOUSE|SCANCODE'
+          show net.minecraft.world.entity.LivingEntity 'swing|getAttackAnim'
+          show net.minecraft.world.item.ItemStack 'ttack|wing'
+          show net.minecraft.world.entity.player.Player 'swing|ttack'
