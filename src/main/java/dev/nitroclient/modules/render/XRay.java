@@ -34,13 +34,15 @@ public class XRay extends Module {
     private final Setting radius = number("Radius", 24, 8, 48, 8);
     private final Setting maxMarkers = number("Max markers", 100, 20, 300, 10);
     private final Setting scanSpeed = number("Scan speed", 4, 1, 16, 1);
-    private final Setting commonOres = toggleSetting("Coal/copper/iron", false);
+    private final Setting showCoal = toggleSetting("Coal", true);
+    private final Setting showIron = toggleSetting("Iron", true);
+    private final Setting showCopper = toggleSetting("Copper", false);
     private final Setting showDistance = toggleSetting("Show distance", true);
 
     private static final int[] EMPTY = new int[0];
 
     private final Map<Block, Integer> colors = new IdentityHashMap<>();
-    private final Map<Block, Boolean> common = new IdentityHashMap<>();
+    private final Map<Block, Integer> kinds = new IdentityHashMap<>();
     private final Map<Long, int[]> results = new HashMap<>();
     private final ArrayDeque<long[]> queue = new ArrayDeque<>();
     private final List<Marker> visible = new ArrayList<>();
@@ -49,7 +51,7 @@ public class XRay extends Module {
 
     private int cooldown;
     private int refreshTimer;
-    private boolean lastCommon;
+    private int lastMask;
 
     private record Marker(int x, int y, int z, int rgb, double distSq) {
     }
@@ -65,7 +67,7 @@ public class XRay extends Module {
         visible.clear();
         cooldown = 0;
         refreshTimer = 0;
-        lastCommon = commonOres.asBool();
+        lastMask = mask();
     }
 
     @Override
@@ -79,8 +81,8 @@ public class XRay extends Module {
 
     @Override
     public void onEndTick(Minecraft mc) {
-        if (commonOres.asBool() != lastCommon) {
-            lastCommon = commonOres.asBool();
+        if (mask() != lastMask) {
+            lastMask = mask();
             results.clear();
             queue.clear();
         }
@@ -226,15 +228,30 @@ public class XRay extends Module {
         if (rgb == 0) {
             return 0;
         }
-        if (!commonOres.asBool() && common.computeIfAbsent(block, XRay::isCommon)) {
+        int kind = kinds.computeIfAbsent(block, XRay::kindOf);
+        if ((kind == 1 && !showCoal.asBool()) || (kind == 2 && !showIron.asBool()) || (kind == 3 && !showCopper.asBool())) {
             return 0;
         }
         return rgb;
     }
 
-    private static boolean isCommon(Block block) {
+    /** Which of the three common ores the user can switch off: 1 coal, 2 iron, 3 copper, 0 anything else. */
+    private static int kindOf(Block block) {
         String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
-        return path.contains("coal_ore") || path.contains("copper_ore") || path.contains("iron_ore");
+        if (path.contains("coal_ore")) {
+            return 1;
+        }
+        if (path.contains("iron_ore")) {
+            return 2;
+        }
+        if (path.contains("copper_ore")) {
+            return 3;
+        }
+        return 0;
+    }
+
+    private int mask() {
+        return (showCoal.asBool() ? 1 : 0) | (showIron.asBool() ? 2 : 0) | (showCopper.asBool() ? 4 : 0);
     }
 
     private static int rawColor(Block block) {

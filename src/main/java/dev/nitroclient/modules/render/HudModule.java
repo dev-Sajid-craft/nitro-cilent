@@ -4,7 +4,10 @@ import dev.nitroclient.core.Canvas;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Setting;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,15 +17,31 @@ import java.util.Locale;
 public class HudModule extends Module {
     private final Setting showCoords = toggleSetting("Coordinates", true);
     private final Setting showFps = toggleSetting("FPS", true);
+    private final Setting showPing = toggleSetting("Ping", true);
     private final Setting showList = toggleSetting("Module list", true);
+
+    private static final String VERSION = FabricLoader.getInstance().getModContainer("nitroclient")
+            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 
     private long windowStart = System.nanoTime();
     private int frames;
     private int fps;
 
     public HudModule() {
-        super("HUD", Category.RENDER, "Shows coordinates, FPS and the list of active modules.");
+        super("HUD", Category.RENDER, "Shows coordinates, FPS, ping and the list of active modules.");
         setEnabledSilently(true);
+    }
+
+    private static String pingText(Minecraft mc) {
+        ClientPacketListener connection = mc.getConnection();
+        if (connection == null) {
+            return "Ping -";
+        }
+        PlayerInfo info = connection.getPlayerInfo(mc.player.getUUID());
+        if (info == null) {
+            return "Ping -";
+        }
+        return "Ping " + info.getLatency() + " ms" + (mc.isLocalServer() ? " (local)" : "");
     }
 
     @Override
@@ -36,7 +55,7 @@ public class HudModule extends Module {
         }
 
         int y = 4;
-        canvas.text("Nitro Client 1.0.2", 4, y, 0xFF55FFFF);
+        canvas.text("Nitro Client " + VERSION, 4, y, 0xFF55FFFF);
         y += 11;
 
         if (showCoords.asBool()) {
@@ -46,6 +65,10 @@ public class HudModule extends Module {
         }
         if (showFps.asBool()) {
             canvas.text("FPS " + fps, 4, y, 0xFFFFFFFF);
+            y += 11;
+        }
+        if (showPing.asBool()) {
+            canvas.text(pingText(mc), 4, y, 0xFFFFFFFF);
         }
 
         if (showList.asBool()) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
+import dev.nitroclient.core.Presets;
 import dev.nitroclient.core.Setting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -48,9 +49,12 @@ public class ClickGuiScreen extends Screen {
     private static final Set<Module> EXPANDED = new HashSet<>();
     private static final List<Module.Category> ORDER = new ArrayList<>(List.of(Module.Category.values()));
 
-    private enum RowType { MODULE, TOGGLE, SLIDER, RESET }
+    private enum RowType { MODULE, TOGGLE, SLIDER, RESET, PRESET }
 
-    private record Row(RowType type, Module module, Setting setting) {
+    private record Row(RowType type, Module module, Setting setting, String text, Runnable action) {
+        Row(RowType type, Module module, Setting setting) {
+            this(type, module, setting, null, null);
+        }
     }
 
     private int panelWidth;
@@ -80,13 +84,19 @@ public class ClickGuiScreen extends Screen {
         Module.Category[] categories = Module.Category.values();
         int n = categories.length;
         panelWidth = Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, (this.width - 16 - (n - 1) * GAP) / n));
-        int total = n * panelWidth + (n - 1) * GAP;
+        // If the panels do not fit side by side on a small screen, they wrap onto a second row.
+        int perRow = Math.max(1, Math.min(n, (this.width - 8 + GAP) / (panelWidth + GAP)));
+        int rowCount = (n + perRow - 1) / perRow;
+        int total = perRow * panelWidth + (perRow - 1) * GAP;
         int startX = Math.max(0, (this.width - total) / 2);
+        int usableHeight = Math.max(60, this.height - BOTTOM_RESERVED - 14);
 
         for (int i = 0; i < n; i++) {
             int[] pos = POSITIONS.get(categories[i]);
             if (pos == null) {
-                pos = new int[]{startX + i * (panelWidth + GAP), 14};
+                int column = i % perRow;
+                int line = i / perRow;
+                pos = new int[]{startX + column * (panelWidth + GAP), 14 + line * (usableHeight / rowCount)};
                 POSITIONS.put(categories[i], pos);
             }
             clampPosition(pos);
@@ -98,7 +108,24 @@ public class ClickGuiScreen extends Screen {
         pos[1] = Math.max(12, Math.min(this.height - BOTTOM_RESERVED - titleHeight() - rowHeight() * 3, pos[1]));
     }
 
+    private List<Row> presetRows() {
+        List<Row> rows = new ArrayList<>();
+        for (String name : Presets.builtInNames()) {
+            rows.add(new Row(RowType.PRESET, null, null, "Load: " + name, () -> Presets.loadBuiltIn(name)));
+        }
+        for (int slot = 1; slot <= Presets.SLOTS; slot++) {
+            final int n = slot;
+            rows.add(new Row(RowType.PRESET, null, null,
+                    "Load slot " + n + (Presets.slotExists(n) ? "" : " (empty)"), () -> Presets.loadSlot(n)));
+            rows.add(new Row(RowType.PRESET, null, null, "Save slot " + n, () -> Presets.saveSlot(n)));
+        }
+        return rows;
+    }
+
     private List<Row> rows(Module.Category category) {
+        if (category == Module.Category.PRESETS) {
+            return presetRows();
+        }
         List<Row> rows = new ArrayList<>();
         for (Module module : ModuleManager.all()) {
             if (module.category() != category) {
@@ -265,6 +292,10 @@ public class ClickGuiScreen extends Screen {
                     graphics.text(this.font, fit(s.name(), w - 22 - valueWidth), barLeft + 3, ty, TEXT, true);
                     graphics.text(this.font, value, barRight - valueWidth - 3, ty, TEXT, true);
                 }
+                case PRESET -> {
+                    boolean empty = row.text().endsWith("(empty)");
+                    graphics.text(this.font, fit(row.text(), w - 12), x + 6, ty, empty ? TEXT_DIM : (hover ? 0xFFFFFFFF : TEXT), true);
+                }
                 case RESET -> {
                     String text = "Reset settings";
                     graphics.text(this.font, text, x + w / 2 - this.font.width(text) / 2, ty, hover ? TEXT : TEXT_DIM, true);
@@ -353,6 +384,11 @@ public class ClickGuiScreen extends Screen {
             case RESET -> {
                 if (button <= 1) {
                     row.module().resetSettings();
+                }
+            }
+            case PRESET -> {
+                if (button <= 1 && row.action() != null) {
+                    row.action().run();
                 }
             }
         }

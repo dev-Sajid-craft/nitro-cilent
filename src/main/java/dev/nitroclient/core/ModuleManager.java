@@ -3,12 +3,16 @@ package dev.nitroclient.core;
 import dev.nitroclient.modules.combat.AimAssist;
 import dev.nitroclient.modules.combat.AutoClicker;
 import dev.nitroclient.modules.combat.AutoTotem;
+import dev.nitroclient.modules.combat.Criticals;
 import dev.nitroclient.modules.combat.Hitbox;
 import dev.nitroclient.modules.combat.KillAura;
+import dev.nitroclient.modules.combat.MaceUtility;
 import dev.nitroclient.modules.combat.NoHitDelay;
 import dev.nitroclient.modules.combat.Reach;
 import dev.nitroclient.modules.combat.ShieldBreaker;
+import dev.nitroclient.modules.combat.Velocity;
 import dev.nitroclient.modules.combat.WTap;
+import dev.nitroclient.modules.misc.FastPlace;
 import dev.nitroclient.modules.misc.Performance;
 import dev.nitroclient.modules.movement.AutoBridge;
 import dev.nitroclient.modules.movement.AutoSprint;
@@ -17,8 +21,11 @@ import dev.nitroclient.modules.movement.Fly;
 import dev.nitroclient.modules.movement.NoFall;
 import dev.nitroclient.modules.render.Esp;
 import dev.nitroclient.modules.render.Fullbright;
+import dev.nitroclient.modules.render.HealthBars;
 import dev.nitroclient.modules.render.HudModule;
+import dev.nitroclient.modules.render.StorageEsp;
 import dev.nitroclient.modules.render.XRay;
+import dev.nitroclient.modules.render.Zoom;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -46,6 +53,9 @@ public final class ModuleManager {
         add(new Hitbox());
         add(new NoHitDelay());
         add(new WTap());
+        add(new Criticals());
+        add(new Velocity());
+        add(new MaceUtility());
         // Movement
         add(new Fly());
         add(new FreeCam());
@@ -57,8 +67,12 @@ public final class ModuleManager {
         add(new XRay());
         add(new Esp());
         add(new Fullbright());
+        add(new StorageEsp());
+        add(new HealthBars());
+        add(new Zoom());
         // Misc
         add(new Performance());
+        add(new FastPlace());
     }
 
     private static void add(Module module) {

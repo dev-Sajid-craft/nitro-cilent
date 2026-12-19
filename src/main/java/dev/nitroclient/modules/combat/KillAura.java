@@ -1,5 +1,6 @@
 package dev.nitroclient.modules.combat;
 
+import dev.nitroclient.core.Compat;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Targets;
@@ -76,7 +77,7 @@ public class KillAura extends Module {
         }
         mc.gameMode.attack(p, target);
         ItemStack held = p.getItemInHand(InteractionHand.MAIN_HAND);
-        p.swing(InteractionHand.MAIN_HAND, held.getAttackAnimation(), true);
+        Compat.swing(p, InteractionHand.MAIN_HAND, held);
         ticksSinceAttack = 0;
     }
 

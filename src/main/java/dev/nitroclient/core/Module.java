@@ -13,7 +13,8 @@ public abstract class Module {
         COMBAT("Combat"),
         MOVEMENT("Movement"),
         RENDER("Render"),
-        MISC("Misc");
+        MISC("Misc"),
+        PRESETS("Presets");
 
         private final String label;
 
