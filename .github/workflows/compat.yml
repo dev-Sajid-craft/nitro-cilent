@@ -1,0 +1,38 @@
+name: Compat check
+
+on:
+  push:
+    branches: [compat]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ["26.1", "26.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+      - name: Find newest Fabric API for this version
+        run: |
+          curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml -o meta.xml
+          FAPI=$(grep -o "<version>[^<]*+${{ matrix.mc }}</version>" meta.xml | sed 's/<[^>]*>//g' | sort -V | tail -1)
+          echo "MC ${{ matrix.mc }} -> Fabric API: $FAPI"
+          echo "FAPI=$FAPI" >> "$GITHUB_ENV"
+      - name: Compile against this version
+        run: |
+          set +e
+          gradle compileJava --no-daemon --continue \
+            -Pminecraft_version=${{ matrix.mc }} -Pfabric_version="$FAPI" 2>&1 | tee build.log
+          echo "===== ERROR SUMMARY for ${{ matrix.mc }} ====="
+          grep -E "error:|\.java:[0-9]+: error|Could not|not found|FAILURE" build.log | sort -u | head -80
+          echo "===== error count: $(grep -c 'error:' build.log) ====="
+          exit 0
