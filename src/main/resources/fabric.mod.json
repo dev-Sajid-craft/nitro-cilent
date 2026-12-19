@@ -3,7 +3,7 @@
   "id": "nitroclient",
   "version": "${version}",
   "name": "Nitro Client",
-  "description": "A free utility client for Minecraft, made for singleplayer, your own servers and PvP bot practice. Includes a Wurst-style menu, combat helpers (Aim Assist, Kill Aura, Auto Totem, Mace Utility, Velocity, Criticals, Reach, Hitbox), movement (Fly, Free Cam, No Fall, Auto Bridge), visuals (X-Ray, ESP, Storage ESP, Health Bars, Zoom, Fullbright, HUD), Fast Place, a Performance mode and settings presets.\n\nMade by Sajid (dev-Sajid-craft) with Claude (Anthropic). Public servers may ban hacked clients, so use it responsibly.",
+  "description": "A free utility client for Minecraft, made for singleplayer, your own servers and PvP bot practice. Includes a Wurst-style menu, combat helpers (Aim Assist, Kill Aura, Auto Totem, Mace Utility, Velocity, Criticals, Reach, Hitbox), movement (Fly, Free Cam, No Fall, Auto Bridge), visuals (X-Ray, ESP, Storage ESP, Health Bars, Zoom, Fullbright, HUD), Fast Place, a Performance mode and settings presets. Made by Sajid (dev-Sajid-craft) with Claude (Anthropic). Public servers may ban hacked clients, so use it responsibly.",
   "authors": [
     {
       "name": "Sajid (dev-Sajid-craft)",
