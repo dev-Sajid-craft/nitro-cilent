@@ -5,11 +5,13 @@ For singleplayer, your own servers and PvP-bot practice. Public servers may ban 
 ## 1.0.4 (newest) - `nitroclient-1.0.4.jar`
 One jar for **Minecraft 26.2 and 26.3**.
 - New menu: category list, search bar, module cards (blue when on), Presets tab (PvP, Building, 3 save slots)
-- Criticals rewritten (no special packets, no more kicks): aim, hold attack, the hit lands as a full-strength critical
+- Smoother menu: fade-in, glowing cards, eased scrolling, creative-inventory style scrollbar, bigger settings button (settings open correctly now)
+- New mod icon (shows in Mod Menu)
 - Kill Aura: attacks at the end of the tick and only inside your real reach, so hits deal damage
-- New: D-Tap (crystal PvP double tap)
+- Fast Place: only removes the delay between placing blocks, nothing automatic (Auto Bridge is the automatic one)
+- Auto Totem: the simple 1.0.2 behavior again, no settings
 - Velocity: chance setting and better knockback detection
-- Zoom removed, Auto Totem back to the old behavior by default, longer default ranges (Reach 4.0)
+- Zoom removed, longer default ranges (Reach 4.0)
 
 ## 1.0.3 - `nitroclient-mc26.3-1.0.3.jar` (26.3) and `nitroclient-mc26.2-1.0.3.jar` (26.2)
 - New: Fast Place, Criticals, Velocity, Mace Utility, Storage ESP, Health Bars, Zoom, Presets, HUD ping

@@ -3,8 +3,6 @@ package dev.nitroclient.core;
 import dev.nitroclient.modules.combat.AimAssist;
 import dev.nitroclient.modules.combat.AutoClicker;
 import dev.nitroclient.modules.combat.AutoTotem;
-import dev.nitroclient.modules.combat.Criticals;
-import dev.nitroclient.modules.combat.DTap;
 import dev.nitroclient.modules.combat.Hitbox;
 import dev.nitroclient.modules.combat.KillAura;
 import dev.nitroclient.modules.combat.MaceUtility;
@@ -53,10 +51,8 @@ public final class ModuleManager {
         add(new Hitbox());
         add(new NoHitDelay());
         add(new WTap());
-        add(new Criticals());
         add(new Velocity());
         add(new MaceUtility());
-        add(new DTap());
         // Movement
         add(new Fly());
         add(new FreeCam());

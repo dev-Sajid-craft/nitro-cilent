@@ -7,7 +7,6 @@ import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Util;
-import dev.nitroclient.modules.combat.DTap;
 import dev.nitroclient.modules.combat.WTap;
 import dev.nitroclient.ui.ClickGuiScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -66,10 +65,6 @@ public class NitroClient implements ClientModInitializer {
 
         // ---- attack hook for W-Tap ----
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            DTap dTap = ModuleManager.get(DTap.class);
-            if (dTap != null && dTap.isEnabled()) {
-                dTap.onAttack(player, entity);
-            }
             WTap wTap = ModuleManager.get(WTap.class);
             if (wTap != null && wTap.isEnabled()) {
                 wTap.onAttack(player);

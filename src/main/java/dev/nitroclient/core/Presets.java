@@ -20,7 +20,7 @@ public final class Presets {
     public static final int SLOTS = 3;
 
     private static final Map<String, List<String>> BUILT_IN = Map.of(
-            "PvP", List.of("auto_totem", "w_tap", "criticals", "auto_sprint", "hitbox", "health_bars", "fullbright"),
+            "PvP", List.of("auto_totem", "w_tap", "auto_sprint", "hitbox", "health_bars", "fullbright"),
             "Building", List.of("fast_place", "auto_bridge", "no_fall", "auto_sprint", "fullbright"));
 
     private Presets() {

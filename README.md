@@ -23,7 +23,7 @@ Every module has a **Reset** button, and the sidebar has **Reset all**. The **Pr
 setups plus 3 slots to save your own.
 
 ## Modules
-**Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Mace Utility, D-Tap (crystal double tap), Reach, Hitbox, No Hit Delay, W-Tap, Criticals, Velocity
+**Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Mace Utility, Reach, Hitbox, No Hit Delay, W-Tap, Velocity
 **Movement:** Fly, Free Cam, Auto Sprint, No Fall, Auto Bridge
 **Render:** HUD (coordinates, FPS, ping), X-Ray, ESP, Storage ESP, Health Bars, Fullbright
 **Misc:** Performance, Fast Place
