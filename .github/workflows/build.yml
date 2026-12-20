@@ -73,6 +73,10 @@ jobs:
           ls -la dist old-builds
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # Safety check first: never delete releases unless everything for the new one exists.
+          test -f release-notes.md
+          test -n "$(ls dist/*.jar)"
+          test -n "$(ls old-builds/*.jar)"
           # One release holds all versions: the newest jar first, then the older ones from old-builds/.
           for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
             gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
