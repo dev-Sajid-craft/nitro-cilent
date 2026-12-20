@@ -11,18 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - mc: "26.3"
-            fabric: "0.165.0+26.3"
-            compat: mc263
-            range: ">=26.3 <26.4"
-          - mc: "26.2"
-            fabric: "0.161.2+26.2"
-            compat: mc262
-            range: ">=26.2 <26.3"
     steps:
       - uses: actions/checkout@v4
 
@@ -35,13 +23,8 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Build for Minecraft ${{ matrix.mc }}
-        run: |
-          gradle build --no-daemon \
-            -Pminecraft_version=${{ matrix.mc }} \
-            -Pfabric_version="${{ matrix.fabric }}" \
-            -Pcompat_dir=${{ matrix.compat }} \
-            -Pmc_range="${{ matrix.range }}"
+      - name: Build (compiled against 26.3)
+        run: gradle build --no-daemon
 
       - name: Collect the jar
         run: |
@@ -51,19 +34,36 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: jar-${{ matrix.mc }}
+          name: jar
           path: dist/*.jar
 
+  check-26-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+
+      # The same source must also compile against 26.2, because the one jar has to run on both versions.
+      - name: Compile against 26.2
+        run: gradle compileJava --no-daemon -Pminecraft_version=26.2 -Pfabric_version=0.161.2+26.2
+
   publish:
-    needs: build
+    needs: [build, check-26-2]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: jar-*
-          merge-multiple: true
+          name: jar
           path: dist
 
       - name: Publish one release per version
@@ -78,7 +78,7 @@ jobs:
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$VERSION" dist/*.jar --latest \
             --title "Nitro Client $VERSION" \
-            --notes "Nitro Client $VERSION. Pick the jar that matches your Minecraft version: nitroclient-mc26.3-$VERSION.jar for 26.3, nitroclient-mc26.2-$VERSION.jar for 26.2. Put it in your mods folder together with the matching Fabric API (0.165.0+26.3 for 26.3, 0.161.2+26.2 for 26.2). Older versions are listed under Releases."
+            --notes "Nitro Client $VERSION: one jar that works on Minecraft 26.2 and 26.3 (Fabric). Put it in your mods folder together with the Fabric API for your version (0.165.0+26.3 for 26.3, 0.161.2+26.2 for 26.2). Older versions are listed under Releases."
 
       - name: Keep the old 1.0.0 build as its own release
         env:

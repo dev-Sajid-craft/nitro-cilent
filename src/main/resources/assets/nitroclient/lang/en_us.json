@@ -1,11 +1,11 @@
 {
   "key.category.nitroclient.main": "Nitro Client",
   "key.nitroclient.menu": "Open menu",
-  "key.nitroclient.zoom": "Zoom (hold)",
   "key.nitroclient.toggle.aim_assist": "Toggle Aim Assist",
   "key.nitroclient.toggle.auto_clicker": "Toggle Auto Clicker",
   "key.nitroclient.toggle.auto_totem": "Toggle Auto Totem",
   "key.nitroclient.toggle.criticals": "Toggle Criticals",
+  "key.nitroclient.toggle.d_tap": "Toggle D-Tap",
   "key.nitroclient.toggle.hitbox": "Toggle Hitbox",
   "key.nitroclient.toggle.kill_aura": "Toggle Kill Aura",
   "key.nitroclient.toggle.mace_utility": "Toggle Mace Utility",
@@ -26,6 +26,5 @@
   "key.nitroclient.toggle.health_bars": "Toggle Health Bars",
   "key.nitroclient.toggle.hud": "Toggle HUD",
   "key.nitroclient.toggle.storage_esp": "Toggle Storage ESP",
-  "key.nitroclient.toggle.x_ray": "Toggle X-Ray",
-  "key.nitroclient.toggle.zoom": "Toggle Zoom"
+  "key.nitroclient.toggle.x_ray": "Toggle X-Ray"
 }

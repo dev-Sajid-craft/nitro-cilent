@@ -7,63 +7,63 @@ import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Presets;
 import dev.nitroclient.core.Setting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * Window-style menu: one draggable window per category (like Wurst).
- * - Click a module (left or right mouse button) to turn it on/off; its whole row turns blue while it is on.
- * - Click the small arrow at the right of a module (or use the middle button) to open its settings.
- * - Mouse wheel scrolls a window that is taller than the screen; drag a title bar to move it.
- * Windows are clamped to the screen and text is shortened to fit, so nothing is ever half cut off.
+ * One window in the middle of the screen: a category list on the left, a search bar on top, module cards
+ * in the middle and a Presets tab. Click a card to turn the module on (it turns blue), click the small
+ * arrow on a card for its settings. Everything is sized from the screen, so nothing is cut off.
  */
 public class ClickGuiScreen extends Screen {
+    private static final int BG = 0xF0101018;
+    private static final int HEADER = 0xFF0B0B14;
+    private static final int SIDE = 0xFF0D0D17;
+    private static final int CARD = 0xFF1B1B28;
+    private static final int CARD_HOVER = 0xFF282840;
+    private static final int ON = 0xFF1E64F0;
+    private static final int ON_HOVER = 0xFF3A7BFF;
     private static final int ACCENT = 0xFF3DDCFF;
-    private static final int PANEL_BG = 0xD0101018;
-    private static final int TITLE_BG = 0xFF0A0A12;
-    private static final int ROW_HOVER = 0x30FFFFFF;
-    private static final int ENABLED_BG = 0xFF1E64F0;
-    private static final int ENABLED_BG_HOVER = 0xFF3D80FF;
-    private static final int ARROW_ZONE = 14;
-    private static final int TEXT = 0xFFD8D8D8;
-    private static final int TEXT_DIM = 0xFF9A9AA6;
+    private static final int TEXT = 0xFFE4E4EC;
+    private static final int DIM = 0xFF8E8E9C;
+    private static final int LINE = 0xFF2A2A3A;
     private static final int GREEN = 0xFF55FF55;
     private static final int RED = 0xFFFF5555;
-    private static final int GAP = 6;
-    private static final int MIN_PANEL_WIDTH = 86;
-    private static final int MAX_PANEL_WIDTH = 126;
-    private static final int BOTTOM_RESERVED = 40;
+    private static final int GAP = 4;
+    private static final int MIN_CARD_WIDTH = 118;
 
-    // Remembered while the game is running, so the layout is the same the next time you open the menu.
-    private static final Map<Module.Category, int[]> POSITIONS = new EnumMap<>(Module.Category.class);
-    private static final Map<Module.Category, Integer> SCROLL = new EnumMap<>(Module.Category.class);
-    private static final Set<Module> EXPANDED = new HashSet<>();
-    private static final List<Module.Category> ORDER = new ArrayList<>(List.of(Module.Category.values()));
+    // Remembered while the game runs, so the menu opens where you left it.
+    private static int tab;
+    private static Module openModule;
+    private static String query = "";
+    private static final Map<String, Integer> SCROLL = new HashMap<>();
 
-    private enum RowType { MODULE, TOGGLE, SLIDER, RESET, PRESET }
-
-    private record Row(RowType type, Module module, Setting setting, String text, Runnable action) {
-        Row(RowType type, Module module, Setting setting) {
-            this(type, module, setting, null, null);
-        }
-    }
-
-    private int panelWidth;
-    private Module.Category draggingPanel;
-    private int dragOffsetX;
-    private int dragOffsetY;
+    private EditBox search;
     private Setting draggingSlider;
     private int sliderLeft;
     private int sliderWidth;
+
+    // layout (computed in layout())
+    private int winX;
+    private int winY;
+    private int winW;
+    private int winH;
+    private int headerH;
+    private int sideW;
+    private int footerH;
+    private int cx;
+    private int cy;
+    private int cw;
+    private int ch;
 
     public ClickGuiScreen() {
         super(Component.literal("Nitro Client"));
@@ -71,327 +71,492 @@ public class ClickGuiScreen extends Screen {
 
     // ---- layout ---------------------------------------------------------------------------------
 
-    private int rowHeight() {
-        return this.font.lineHeight + 5;
+    private int lineH() {
+        return this.font.lineHeight;
     }
 
-    private int titleHeight() {
-        return rowHeight() + 2;
+    private int rowH() {
+        return lineH() + 8;
+    }
+
+    private void layout() {
+        winW = Math.min(this.width - 8, 560);
+        winH = Math.min(this.height - 8, 330);
+        winX = (this.width - winW) / 2;
+        winY = (this.height - winH) / 2;
+        headerH = 26;
+        footerH = lineH() + 6;
+        sideW = Math.max(70, Math.min(100, winW / 5));
+        cx = winX + sideW + 6;
+        cy = winY + headerH + 4;
+        cw = winW - sideW - 12;
+        ch = winH - headerH - footerH - 8;
     }
 
     @Override
     protected void init() {
-        Module.Category[] categories = Module.Category.values();
-        int n = categories.length;
-        panelWidth = Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, (this.width - 16 - (n - 1) * GAP) / n));
-        // If the panels do not fit side by side on a small screen, they wrap onto a second row.
-        int perRow = Math.max(1, Math.min(n, (this.width - 8 + GAP) / (panelWidth + GAP)));
-        int rowCount = (n + perRow - 1) / perRow;
-        int total = perRow * panelWidth + (perRow - 1) * GAP;
-        int startX = Math.max(0, (this.width - total) / 2);
-        int usableHeight = Math.max(60, this.height - BOTTOM_RESERVED - 14);
-
-        for (int i = 0; i < n; i++) {
-            int[] pos = POSITIONS.get(categories[i]);
-            if (pos == null) {
-                int column = i % perRow;
-                int line = i / perRow;
-                pos = new int[]{startX + column * (panelWidth + GAP), 14 + line * (usableHeight / rowCount)};
-                POSITIONS.put(categories[i], pos);
-            }
-            clampPosition(pos);
-        }
+        layout();
+        int boxW = Math.min(170, Math.max(80, winW / 3));
+        int boxX = winX + winW - 22 - boxW;
+        search = new EditBox(this.font, boxX + 5, winY + 9, boxW - 10, lineH(), Component.literal("Search"));
+        search.setBordered(false);
+        search.setMaxLength(32);
+        search.setHint(Component.literal("Search modules..."));
+        search.setValue(query);
+        search.setResponder(value -> {
+            query = value;
+            openModule = null;
+            SCROLL.put("search", 0);
+        });
+        this.addWidget(search);
+        this.setInitialFocus(search);
     }
 
-    private void clampPosition(int[] pos) {
-        pos[0] = Math.max(0, Math.min(this.width - panelWidth, pos[0]));
-        pos[1] = Math.max(12, Math.min(this.height - BOTTOM_RESERVED - titleHeight() - rowHeight() * 3, pos[1]));
+    private String tabLabel(int index) {
+        return index == 0 ? "All" : Module.Category.values()[index - 1].label();
     }
 
-    private List<Row> presetRows() {
-        List<Row> rows = new ArrayList<>();
-        for (String name : Presets.builtInNames()) {
-            rows.add(new Row(RowType.PRESET, null, null, "Load: " + name, () -> Presets.loadBuiltIn(name)));
-        }
-        for (int slot = 1; slot <= Presets.SLOTS; slot++) {
-            final int n = slot;
-            rows.add(new Row(RowType.PRESET, null, null,
-                    "Load slot " + n + (Presets.slotExists(n) ? "" : " (empty)"), () -> Presets.loadSlot(n)));
-            rows.add(new Row(RowType.PRESET, null, null, "Save slot " + n, () -> Presets.saveSlot(n)));
-        }
-        return rows;
+    private int tabCount() {
+        return Module.Category.values().length + 1;
     }
 
-    private List<Row> rows(Module.Category category) {
-        if (category == Module.Category.PRESETS) {
-            return presetRows();
-        }
-        List<Row> rows = new ArrayList<>();
-        for (Module module : ModuleManager.all()) {
-            if (module.category() != category) {
-                continue;
-            }
-            rows.add(new Row(RowType.MODULE, module, null));
-            if (EXPANDED.contains(module)) {
-                for (Setting setting : module.settings()) {
-                    rows.add(new Row(setting.isToggle() ? RowType.TOGGLE : RowType.SLIDER, module, setting));
-                }
-                rows.add(new Row(RowType.RESET, module, null));
-            }
-        }
-        return rows;
+    private boolean searching() {
+        return !query.trim().isEmpty();
     }
 
-    private int visibleRows(Module.Category category, int rowCount) {
-        int available = this.height - BOTTOM_RESERVED - POSITIONS.get(category)[1] - titleHeight() - 2;
-        return Math.max(1, Math.min(rowCount, available / rowHeight()));
+    private boolean presetsTab() {
+        return !searching() && tab > 0 && Module.Category.values()[tab - 1] == Module.Category.PRESETS;
     }
 
-    private int scrollOf(Module.Category category, int rowCount, int visible) {
-        int max = Math.max(0, rowCount - visible);
-        int value = Math.max(0, Math.min(max, SCROLL.getOrDefault(category, 0)));
-        SCROLL.put(category, value);
+    private String scrollKey() {
+        if (searching()) {
+            return "search";
+        }
+        if (openModule != null) {
+            return "module:" + openModule.id();
+        }
+        return "tab:" + tab;
+    }
+
+    private int scrollFor(int maxScroll) {
+        int value = Math.max(0, Math.min(Math.max(0, maxScroll), SCROLL.getOrDefault(scrollKey(), 0)));
+        SCROLL.put(scrollKey(), value);
         return value;
     }
 
-    private int panelHeight(Module.Category category) {
-        List<Row> rows = rows(category);
-        return titleHeight() + visibleRows(category, rows.size()) * rowHeight() + 2;
-    }
-
-    private String fit(String text, int maxWidth) {
-        if (this.font.width(text) <= maxWidth) {
-            return text;
+    private List<Module> visibleModules() {
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        Module.Category category = tab > 0 ? Module.Category.values()[tab - 1] : null;
+        List<Module> list = new ArrayList<>();
+        for (Module m : ModuleManager.all()) {
+            if (!q.isEmpty()) {
+                if (m.name().toLowerCase(Locale.ROOT).contains(q) || m.description().toLowerCase(Locale.ROOT).contains(q)) {
+                    list.add(m);
+                }
+            } else if (category == null || m.category() == category) {
+                list.add(m);
+            }
         }
-        return this.font.plainSubstrByWidth(text, Math.max(0, maxWidth - this.font.width(".."))) + "..";
+        return list;
     }
 
     private boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
-    private int resetAllX() {
-        return this.width / 2 - 88;
+    private String fit(String text, int maxWidth) {
+        if (maxWidth <= 0) {
+            return "";
+        }
+        if (this.font.width(text) <= maxWidth) {
+            return text;
+        }
+        return this.font.plainSubstrByWidth(text, Math.max(0, maxWidth - this.font.width(".."))) + "..";
     }
 
-    private int closeX() {
-        return this.width / 2 + 8;
+    // grid geometry
+    private int cols() {
+        return Math.max(1, (cw + GAP) / (MIN_CARD_WIDTH + GAP));
     }
 
-    private int buttonY() {
-        return this.height - 20;
+    private int cardW() {
+        int c = cols();
+        return (cw - (c - 1) * GAP) / c;
+    }
+
+    private int cardH() {
+        return lineH() * 2 + 10;
+    }
+
+    private int gridVisibleRows() {
+        return Math.max(1, (ch + GAP) / (cardH() + GAP));
+    }
+
+    // list geometry (settings and presets)
+    private int listRowH() {
+        return rowH() + 2;
+    }
+
+    private int listTop() {
+        return cy + rowH() + GAP;
+    }
+
+    private int listVisibleRows() {
+        return Math.max(1, (cy + ch - listTop() + 2) / listRowH());
     }
 
     // ---- drawing --------------------------------------------------------------------------------
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, this.width, this.height, 0x66000000);
+        graphics.fill(0, 0, this.width, this.height, 0x88000000);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        layout();
+        this.extractBackground(graphics, mouseX, mouseY, delta);
 
-        graphics.text(this.font, "Nitro Client", 4, 3, ACCENT, true);
+        // window
+        graphics.fill(winX, winY, winX + winW, winY + winH, BG);
+        graphics.outline(winX, winY, winW, winH, LINE);
+        graphics.fill(winX, winY, winX + winW, winY + headerH, HEADER);
+        graphics.fill(winX, winY + headerH - 1, winX + winW, winY + headerH, ACCENT);
+        graphics.text(this.font, "Nitro Client", winX + 8, winY + (headerH - lineH()) / 2, ACCENT, true);
 
-        Module hovered = null;
-        for (Module.Category category : ORDER) {
-            Module h = drawPanel(graphics, category, mouseX, mouseY);
-            if (h != null) {
-                hovered = h;
+        // search box
+        int boxW = Math.min(170, Math.max(80, winW / 3));
+        int boxX = winX + winW - 22 - boxW;
+        graphics.fill(boxX, winY + 5, boxX + boxW, winY + headerH - 6, 0xFF181824);
+        graphics.outline(boxX, winY + 5, boxW, headerH - 11, search.isFocused() ? ACCENT : LINE);
+        search.extractRenderState(graphics, mouseX, mouseY, delta);
+
+        // close button
+        boolean overClose = inside(mouseX, mouseY, winX + winW - 18, winY + 5, 14, 14);
+        graphics.fill(winX + winW - 18, winY + 5, winX + winW - 4, winY + 19, overClose ? 0xFFAA3333 : 0xFF2A1A1A);
+        graphics.text(this.font, "x", winX + winW - 14, winY + 5 + (14 - lineH()) / 2, TEXT, true);
+
+        drawSidebar(graphics, mouseX, mouseY);
+
+        String hint = "Click a card to turn it on. Click > for its settings. Type to search.";
+        if (searching() || !presetsTab() && openModule == null) {
+            Module hovered = drawGrid(graphics, mouseX, mouseY);
+            if (hovered != null) {
+                hint = hovered.description();
             }
+        } else if (presetsTab()) {
+            drawPresets(graphics, mouseX, mouseY);
+            hint = "Load a ready-made setup, or save your own into a slot.";
+        } else {
+            drawSettings(graphics, mouseX, mouseY);
+            hint = openModule.description();
         }
 
-        String hint = hovered != null
-                ? hovered.description()
-                : "Click: on/off    Arrow >: settings    Scroll: scroll    Drag title: move";
-        graphics.text(this.font, fit(hint, this.width - 12), this.width / 2 - Math.min(this.font.width(hint), this.width - 12) / 2,
-                this.height - 34, TEXT_DIM, true);
-
-        drawButton(graphics, "Reset all settings", resetAllX(), buttonY(), 80, mouseX, mouseY);
-        drawButton(graphics, "Close", closeX(), buttonY(), 80, mouseX, mouseY);
+        // footer
+        graphics.text(this.font, fit(hint, cw), cx, winY + winH - footerH + 1, DIM, true);
     }
 
-    private void drawButton(GuiGraphicsExtractor graphics, String label, int x, int y, int w, int mouseX, int mouseY) {
-        boolean hover = inside(mouseX, mouseY, x, y, w, 14);
-        graphics.fill(x, y, x + w, y + 14, hover ? 0xFF2A2A3A : 0xFF16161F);
-        graphics.outline(x, y, w, 14, hover ? ACCENT : 0xFF303040);
-        String text = fit(label, w - 6);
-        graphics.text(this.font, text, x + w / 2 - this.font.width(text) / 2, y + 3, TEXT, true);
-    }
-
-    /** Draws one window and returns the module under the mouse (for the description line), if any. */
-    private Module drawPanel(GuiGraphicsExtractor graphics, Module.Category category, int mouseX, int mouseY) {
-        int[] pos = POSITIONS.get(category);
-        int x = pos[0];
-        int y = pos[1];
-        int w = panelWidth;
-        List<Row> rows = rows(category);
-        int visible = visibleRows(category, rows.size());
-        int scroll = scrollOf(category, rows.size(), visible);
-        int rh = rowHeight();
-        int th = titleHeight();
-        int h = th + visible * rh + 2;
-
-        graphics.fill(x, y, x + w, y + h, PANEL_BG);
-        graphics.fill(x, y, x + w, y + th, TITLE_BG);
-        graphics.fill(x, y + th - 1, x + w, y + th, ACCENT);
-        String title = category.label();
-        graphics.text(this.font, title, x + w / 2 - this.font.width(title) / 2, y + (th - this.font.lineHeight) / 2, ACCENT, true);
-        if (scroll > 0) {
-            graphics.text(this.font, "^", x + w - 10, y + (th - this.font.lineHeight) / 2, TEXT_DIM, true);
-        }
-        if (scroll + visible < rows.size()) {
-            graphics.text(this.font, "v", x + w - 10, y + h - this.font.lineHeight - 3, TEXT_DIM, true);
-        }
-
-        Module hovered = null;
-        int ry = y + th;
-        for (int i = scroll; i < scroll + visible && i < rows.size(); i++) {
-            Row row = rows.get(i);
-            boolean hover = inside(mouseX, mouseY, x, ry, w, rh);
-            int ty = ry + (rh - this.font.lineHeight) / 2;
-            if (row.type() == RowType.MODULE && row.module().isEnabled()) {
-                graphics.fill(x, ry, x + w, ry + rh, hover ? ENABLED_BG_HOVER : ENABLED_BG);
+    private void drawSidebar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.fill(winX, winY + headerH, winX + sideW, winY + winH, SIDE);
+        int y = winY + headerH + 6;
+        int th = rowH() + 2;
+        for (int i = 0; i < tabCount(); i++) {
+            boolean selected = i == tab && !searching();
+            boolean hover = inside(mouseX, mouseY, winX + 4, y, sideW - 8, th);
+            if (selected) {
+                graphics.fill(winX + 4, y, winX + sideW - 4, y + th, ON);
             } else if (hover) {
-                graphics.fill(x, ry, x + w, ry + rh, ROW_HOVER);
+                graphics.fill(winX + 4, y, winX + sideW - 4, y + th, CARD_HOVER);
             }
-            switch (row.type()) {
-                case MODULE -> {
-                    Module m = row.module();
-                    boolean on = m.isEnabled();
-                    boolean hasSettings = !m.settings().isEmpty();
-                    int textWidth = w - 10 - (hasSettings ? ARROW_ZONE : 0);
-                    graphics.text(this.font, fit(m.name(), textWidth), x + 6, ty, on ? 0xFFFFFFFF : TEXT, true);
-                    if (hasSettings) {
-                        graphics.fill(x + w - ARROW_ZONE, ry + 2, x + w - ARROW_ZONE + 1, ry + rh - 2, 0x40FFFFFF);
-                        boolean overArrow = hover && mouseX >= x + w - ARROW_ZONE;
-                        graphics.text(this.font, EXPANDED.contains(m) ? "v" : ">", x + w - ARROW_ZONE + 4, ty,
-                                overArrow ? 0xFFFFFFFF : (on ? 0xFFDDE8FF : TEXT_DIM), true);
-                    }
-                    if (hover) {
-                        hovered = m;
-                    }
+            graphics.text(this.font, fit(tabLabel(i), sideW - 20), winX + 10, y + (th - lineH()) / 2, selected ? 0xFFFFFFFF : TEXT, true);
+            y += th + 2;
+        }
+        // reset all
+        int by = winY + winH - footerH - 18;
+        boolean hover = inside(mouseX, mouseY, winX + 4, by, sideW - 8, 16);
+        graphics.fill(winX + 4, by, winX + sideW - 4, by + 16, hover ? 0xFF3A2020 : 0xFF241818);
+        String label = fit("Reset all", sideW - 16);
+        graphics.text(this.font, label, winX + sideW / 2 - this.font.width(label) / 2, by + (16 - lineH()) / 2, 0xFFFF9999, true);
+    }
+
+    /** Module cards. Returns the module under the mouse (for the description line). */
+    private Module drawGrid(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        List<Module> mods = visibleModules();
+        int cols = cols();
+        int cwid = cardW();
+        int chgt = cardH();
+        int visible = gridVisibleRows();
+        int totalRows = (mods.size() + cols - 1) / cols;
+        int scroll = scrollFor(totalRows - visible);
+
+        if (mods.isEmpty()) {
+            graphics.text(this.font, "No module found.", cx + 4, cy + 4, DIM, true);
+            return null;
+        }
+        Module hovered = null;
+        for (int r = 0; r < visible; r++) {
+            for (int c = 0; c < cols; c++) {
+                int index = (scroll + r) * cols + c;
+                if (index >= mods.size()) {
+                    break;
                 }
-                case TOGGLE -> {
-                    Setting s = row.setting();
-                    String state = s.asBool() ? "ON" : "OFF";
-                    int stateWidth = this.font.width(state);
-                    graphics.text(this.font, fit(s.name(), w - 18 - stateWidth), x + 10, ty, TEXT, true);
-                    graphics.text(this.font, state, x + w - stateWidth - 5, ty, s.asBool() ? GREEN : RED, true);
+                Module m = mods.get(index);
+                int x = cx + c * (cwid + GAP);
+                int y = cy + r * (chgt + GAP);
+                boolean hover = inside(mouseX, mouseY, x, y, cwid, chgt);
+                boolean on = m.isEnabled();
+                graphics.fill(x, y, x + cwid, y + chgt, on ? (hover ? ON_HOVER : ON) : (hover ? CARD_HOVER : CARD));
+                boolean hasSettings = !m.settings().isEmpty();
+                int textW = cwid - 12 - (hasSettings ? 14 : 0);
+                graphics.text(this.font, fit(m.name(), textW), x + 6, y + 4, 0xFFFFFFFF, true);
+                graphics.text(this.font, fit(on ? "ON" : "OFF", textW), x + 6, y + 5 + lineH(), on ? 0xFFDDFFDD : DIM, true);
+                if (hasSettings) {
+                    boolean overArrow = hover && mouseX >= x + cwid - 16;
+                    graphics.fill(x + cwid - 16, y + 2, x + cwid - 15, y + chgt - 2, 0x40FFFFFF);
+                    graphics.text(this.font, ">", x + cwid - 11, y + (chgt - lineH()) / 2, overArrow ? 0xFFFFFFFF : 0xFFBBBBCC, true);
                 }
-                case SLIDER -> {
-                    Setting s = row.setting();
-                    int barLeft = x + 6;
-                    int barRight = x + w - 4;
-                    graphics.fill(barLeft, ry + 1, barRight, ry + rh - 1, 0x40FFFFFF);
-                    graphics.fill(barLeft, ry + 1, barLeft + (int) ((barRight - barLeft) * s.fraction()), ry + rh - 1, 0x803DDCFF);
-                    String value = s.display();
-                    int valueWidth = this.font.width(value);
-                    graphics.text(this.font, fit(s.name(), w - 22 - valueWidth), barLeft + 3, ty, TEXT, true);
-                    graphics.text(this.font, value, barRight - valueWidth - 3, ty, TEXT, true);
-                }
-                case PRESET -> {
-                    boolean empty = row.text().endsWith("(empty)");
-                    graphics.text(this.font, fit(row.text(), w - 12), x + 6, ty, empty ? TEXT_DIM : (hover ? 0xFFFFFFFF : TEXT), true);
-                }
-                case RESET -> {
-                    String text = "Reset settings";
-                    graphics.text(this.font, text, x + w / 2 - this.font.width(text) / 2, ty, hover ? TEXT : TEXT_DIM, true);
+                if (hover) {
+                    hovered = m;
                 }
             }
-            ry += rh;
+        }
+        if (scroll > 0) {
+            graphics.text(this.font, "^", cx + cw - 8, cy - 1, DIM, true);
+        }
+        if (scroll + visible < totalRows) {
+            graphics.text(this.font, "v", cx + cw - 8, cy + ch - lineH(), DIM, true);
         }
         return hovered;
+    }
+
+    private void drawSettings(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Module m = openModule;
+        int rh = rowH();
+        // top bar: back, name, on/off, reset
+        drawSmallButton(graphics, "< Back", cx, cy, 44, rh, mouseX, mouseY, false);
+        graphics.text(this.font, fit(m.name(), cw - 44 - 56 - 56 - 20), cx + 52, cy + (rh - lineH()) / 2, ACCENT, true);
+        drawSmallButton(graphics, m.isEnabled() ? "ON" : "OFF", cx + cw - 112, cy, 52, rh, mouseX, mouseY, m.isEnabled());
+        drawSmallButton(graphics, "Reset", cx + cw - 56, cy, 56, rh, mouseX, mouseY, false);
+
+        List<Setting> settings = m.settings();
+        int visible = listVisibleRows();
+        int scroll = scrollFor(settings.size() - visible);
+        int y = listTop();
+        if (settings.isEmpty()) {
+            graphics.text(this.font, "This module has no settings.", cx + 4, y + 2, DIM, true);
+        }
+        for (int i = scroll; i < settings.size() && i < scroll + visible; i++) {
+            Setting s = settings.get(i);
+            boolean hover = inside(mouseX, mouseY, cx, y, cw, listRowH() - 2);
+            graphics.fill(cx, y, cx + cw, y + listRowH() - 2, hover ? CARD_HOVER : CARD);
+            int ty = y + (listRowH() - 2 - lineH()) / 2;
+            if (s.isToggle()) {
+                String state = s.asBool() ? "ON" : "OFF";
+                int sw = this.font.width(state);
+                graphics.text(this.font, fit(s.name(), cw - sw - 20), cx + 6, ty, TEXT, true);
+                graphics.text(this.font, state, cx + cw - sw - 6, ty, s.asBool() ? GREEN : RED, true);
+            } else {
+                int fill = (int) (cw * s.fraction());
+                graphics.fill(cx, y, cx + fill, y + listRowH() - 2, 0x803D7BFF);
+                String value = s.display();
+                int vw = this.font.width(value);
+                graphics.text(this.font, fit(s.name(), cw - vw - 20), cx + 6, ty, TEXT, true);
+                graphics.text(this.font, value, cx + cw - vw - 6, ty, TEXT, true);
+            }
+            y += listRowH();
+        }
+    }
+
+    private void drawPresets(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int rh = rowH();
+        graphics.text(this.font, "Presets", cx, cy + (rh - lineH()) / 2, ACCENT, true);
+        List<String> labels = presetLabels();
+        int visible = listVisibleRows();
+        int scroll = scrollFor(labels.size() - visible);
+        int y = listTop();
+        for (int i = scroll; i < labels.size() && i < scroll + visible; i++) {
+            boolean builtIn = i < Presets.builtInNames().length;
+            boolean hover = inside(mouseX, mouseY, cx, y, cw, listRowH() - 2);
+            graphics.fill(cx, y, cx + cw, y + listRowH() - 2, hover ? CARD_HOVER : CARD);
+            graphics.text(this.font, fit(labels.get(i), cw - 110), cx + 6, y + (listRowH() - 2 - lineH()) / 2, TEXT, true);
+            int bh = listRowH() - 4;
+            drawSmallButton(graphics, "Load", cx + cw - 52, y + 1, 48, bh, mouseX, mouseY, false);
+            if (!builtIn) {
+                drawSmallButton(graphics, "Save", cx + cw - 104, y + 1, 48, bh, mouseX, mouseY, false);
+            }
+            y += listRowH();
+        }
+    }
+
+    private List<String> presetLabels() {
+        List<String> labels = new ArrayList<>(List.of(Presets.builtInNames()));
+        for (int slot = 1; slot <= Presets.SLOTS; slot++) {
+            labels.add("Slot " + slot + (Presets.slotExists(slot) ? "" : " (empty)"));
+        }
+        return labels;
+    }
+
+    private void drawSmallButton(GuiGraphicsExtractor graphics, String label, int x, int y, int w, int h,
+                                 int mouseX, int mouseY, boolean active) {
+        boolean hover = inside(mouseX, mouseY, x, y, w, h);
+        graphics.fill(x, y, x + w, y + h, active ? (hover ? ON_HOVER : ON) : (hover ? CARD_HOVER : CARD));
+        graphics.outline(x, y, w, h, hover ? ACCENT : LINE);
+        String text = fit(label, w - 6);
+        graphics.text(this.font, text, x + w / 2 - this.font.width(text) / 2, y + (h - lineH()) / 2, TEXT, true);
     }
 
     // ---- input ----------------------------------------------------------------------------------
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        layout();
         double mx = event.x();
         double my = event.y();
         int button = event.button();
-
-        if (button <= 1 && inside(mx, my, resetAllX(), buttonY(), 80, 14)) {
-            for (Module module : ModuleManager.all()) {
-                module.resetSettings();
-            }
-            return true;
+        if (button > 2) {
+            return super.mouseClicked(event, doubleClick);
         }
-        if (button <= 1 && inside(mx, my, closeX(), buttonY(), 80, 14)) {
+
+        // close
+        if (inside(mx, my, winX + winW - 18, winY + 5, 14, 14)) {
             this.onClose();
             return true;
         }
+        // search box (focus it)
+        int boxW = Math.min(170, Math.max(80, winW / 3));
+        int boxX = winX + winW - 22 - boxW;
+        if (inside(mx, my, boxX, winY + 5, boxW, headerH - 11)) {
+            this.setFocused(search);
+            search.setFocused(true);
+            return super.mouseClicked(event, doubleClick);
+        }
+        search.setFocused(false);
 
-        for (int i = ORDER.size() - 1; i >= 0; i--) {
-            Module.Category category = ORDER.get(i);
-            int[] pos = POSITIONS.get(category);
-            if (!inside(mx, my, pos[0], pos[1], panelWidth, panelHeight(category))) {
-                continue;
-            }
-            ORDER.remove(i);
-            ORDER.add(category);
-
-            if (my < pos[1] + titleHeight()) {
-                if (button <= 1) {
-                    draggingPanel = category;
-                    dragOffsetX = (int) mx - pos[0];
-                    dragOffsetY = (int) my - pos[1];
-                }
+        // category tabs
+        int y = winY + headerH + 6;
+        int th = rowH() + 2;
+        for (int i = 0; i < tabCount(); i++) {
+            if (inside(mx, my, winX + 4, y, sideW - 8, th)) {
+                tab = i;
+                openModule = null;
+                query = "";
+                search.setValue("");
                 return true;
             }
-
-            List<Row> rows = rows(category);
-            int visible = visibleRows(category, rows.size());
-            int scroll = scrollOf(category, rows.size(), visible);
-            int index = scroll + (int) ((my - (pos[1] + titleHeight())) / rowHeight());
-            if (index >= scroll && index < Math.min(rows.size(), scroll + visible)) {
-                clickRow(rows.get(index), button, mx, pos[0]);
+            y += th + 2;
+        }
+        // reset all
+        if (inside(mx, my, winX + 4, winY + winH - footerH - 18, sideW - 8, 16)) {
+            for (Module m : ModuleManager.all()) {
+                m.resetSettings();
             }
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+
+        if (searching() || !presetsTab() && openModule == null) {
+            return clickGrid(mx, my, button);
+        }
+        if (presetsTab()) {
+            return clickPresets(mx, my);
+        }
+        return clickSettings(mx, my);
     }
 
-    private void clickRow(Row row, int button, double mx, int panelX) {
-        switch (row.type()) {
-            case MODULE -> {
-                boolean hasSettings = !row.module().settings().isEmpty();
-                boolean onArrow = hasSettings && mx >= panelX + panelWidth - ARROW_ZONE;
-                if (hasSettings && (onArrow || button == 2)) {
-                    if (!EXPANDED.remove(row.module())) {
-                        EXPANDED.add(row.module());
-                    }
+    private boolean clickGrid(double mx, double my, int button) {
+        List<Module> mods = visibleModules();
+        int cols = cols();
+        int cwid = cardW();
+        int chgt = cardH();
+        int visible = gridVisibleRows();
+        int totalRows = (mods.size() + cols - 1) / cols;
+        int scroll = scrollFor(totalRows - visible);
+        for (int r = 0; r < visible; r++) {
+            for (int c = 0; c < cols; c++) {
+                int index = (scroll + r) * cols + c;
+                if (index >= mods.size()) {
+                    return true;
+                }
+                int x = cx + c * (cwid + GAP);
+                int y = cy + r * (chgt + GAP);
+                if (!inside(mx, my, x, y, cwid, chgt)) {
+                    continue;
+                }
+                Module m = mods.get(index);
+                boolean hasSettings = !m.settings().isEmpty();
+                // Left or right button both toggle; the arrow (or the middle button) opens the settings.
+                if (hasSettings && (mx >= x + cwid - 16 || button == 2)) {
+                    openModule = m;
+                    query = "";
+                    search.setValue("");
                 } else if (button <= 1) {
-                    row.module().toggle();
+                    m.toggle();
                 }
-            }
-            case TOGGLE -> {
-                if (button <= 1) {
-                    row.setting().flip();
-                }
-            }
-            case SLIDER -> {
-                if (button <= 1) {
-                    draggingSlider = row.setting();
-                    sliderLeft = panelX + 6;
-                    sliderWidth = panelWidth - 10;
-                    draggingSlider.setFraction((mx - sliderLeft) / sliderWidth);
-                }
-            }
-            case RESET -> {
-                if (button <= 1) {
-                    row.module().resetSettings();
-                }
-            }
-            case PRESET -> {
-                if (button <= 1 && row.action() != null) {
-                    row.action().run();
-                }
+                return true;
             }
         }
+        return true;
+    }
+
+    private boolean clickSettings(double mx, double my) {
+        Module m = openModule;
+        int rh = rowH();
+        if (inside(mx, my, cx, cy, 44, rh)) {
+            openModule = null;
+            return true;
+        }
+        if (inside(mx, my, cx + cw - 112, cy, 52, rh)) {
+            m.toggle();
+            return true;
+        }
+        if (inside(mx, my, cx + cw - 56, cy, 56, rh)) {
+            m.resetSettings();
+            return true;
+        }
+        List<Setting> settings = m.settings();
+        int visible = listVisibleRows();
+        int scroll = scrollFor(settings.size() - visible);
+        int y = listTop();
+        for (int i = scroll; i < settings.size() && i < scroll + visible; i++) {
+            if (inside(mx, my, cx, y, cw, listRowH() - 2)) {
+                Setting s = settings.get(i);
+                if (s.isToggle()) {
+                    s.flip();
+                } else {
+                    draggingSlider = s;
+                    sliderLeft = cx;
+                    sliderWidth = cw;
+                    s.setFraction((mx - sliderLeft) / sliderWidth);
+                }
+                return true;
+            }
+            y += listRowH();
+        }
+        return true;
+    }
+
+    private boolean clickPresets(double mx, double my) {
+        List<String> labels = presetLabels();
+        int visible = listVisibleRows();
+        int scroll = scrollFor(labels.size() - visible);
+        int builtIn = Presets.builtInNames().length;
+        int y = listTop();
+        for (int i = scroll; i < labels.size() && i < scroll + visible; i++) {
+            int bh = listRowH() - 4;
+            if (inside(mx, my, cx + cw - 52, y + 1, 48, bh)) {
+                if (i < builtIn) {
+                    Presets.loadBuiltIn(Presets.builtInNames()[i]);
+                } else {
+                    Presets.loadSlot(i - builtIn + 1);
+                }
+                return true;
+            }
+            if (i >= builtIn && inside(mx, my, cx + cw - 104, y + 1, 48, bh)) {
+                Presets.saveSlot(i - builtIn + 1);
+                return true;
+            }
+            y += listRowH();
+        }
+        return true;
     }
 
     @Override
@@ -400,33 +565,22 @@ public class ClickGuiScreen extends Screen {
             draggingSlider.setFraction((event.x() - sliderLeft) / sliderWidth);
             return true;
         }
-        if (draggingPanel != null) {
-            int[] pos = POSITIONS.get(draggingPanel);
-            pos[0] = (int) event.x() - dragOffsetX;
-            pos[1] = (int) event.y() - dragOffsetY;
-            clampPosition(pos);
-            return true;
-        }
         return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        boolean wasDragging = draggingPanel != null || draggingSlider != null;
-        draggingPanel = null;
+        boolean wasDragging = draggingSlider != null;
         draggingSlider = null;
         return wasDragging || super.mouseReleased(event);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        for (int i = ORDER.size() - 1; i >= 0; i--) {
-            Module.Category category = ORDER.get(i);
-            int[] pos = POSITIONS.get(category);
-            if (inside(mouseX, mouseY, pos[0], pos[1], panelWidth, panelHeight(category))) {
-                SCROLL.put(category, SCROLL.getOrDefault(category, 0) - (int) Math.signum(scrollY));
-                return true;
-            }
+        if (inside(mouseX, mouseY, cx, cy, cw, ch)) {
+            String key = scrollKey();
+            SCROLL.put(key, SCROLL.getOrDefault(key, 0) - (int) Math.signum(scrollY));
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }

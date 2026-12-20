@@ -21,7 +21,7 @@ import java.util.UUID;
  * matches the slider exactly. On other servers the server's own limit decides.
  */
 public class Reach extends Module {
-    private final Setting entityRange = number("Hit range", 3.5, 3.0, 6.0, 0.1);
+    private final Setting entityRange = number("Hit range", 4.0, 3.0, 6.0, 0.1);
     private final Setting blockRange = number("Block range", 4.5, 4.5, 8.0, 0.5);
 
     private LocalPlayer lastPlayer;

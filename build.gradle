@@ -6,18 +6,9 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
-// One jar per Minecraft version: nitroclient-mc26.3-1.0.3.jar, nitroclient-mc26.2-1.0.3.jar.
-// Everything that differs between versions lives in src/compat/<compat_dir>/java (the Compat class).
+// One jar for Minecraft 26.2 and 26.3. The few names that differ are looked up at run time (core/Compat.java).
 base {
-	archivesName = "${project.archives_base_name}-mc${project.minecraft_version}"
-}
-
-sourceSets {
-	main {
-		java {
-			srcDir "src/compat/${project.compat_dir}/java"
-		}
-	}
+	archivesName = project.archives_base_name
 }
 
 repositories {

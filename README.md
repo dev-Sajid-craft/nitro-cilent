@@ -6,30 +6,30 @@ Public servers ban hacked clients, so use it responsibly. There is no anti-cheat
 Made by **Sajid (dev-Sajid-craft)** with **Claude (Anthropic)**.
 
 ## Downloads
-See [Releases](../../releases). Pick the jar for your Minecraft version:
+See [Releases](../../releases). **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
 
-| Minecraft | Jar | Fabric API |
-|---|---|---|
-| 26.3 | `nitroclient-mc26.3-1.0.3.jar` | 0.165.0+26.3 |
-| 26.2 | `nitroclient-mc26.2-1.0.3.jar` | 0.161.2+26.2 |
+| Minecraft | Fabric API |
+|---|---|
+| 26.3 | 0.165.0+26.3 |
+| 26.2 | 0.161.2+26.2 |
 
 Needs Java 25 and Fabric Loader 0.19.5+. Put the jar and Fabric API in your `mods` folder.
-The old 1.0.0 build is still available (also in `old-builds/`).
+Older versions (1.0.0 to 1.0.3) are still available under Releases.
 
 ## Menu
-Press **Right Shift**. One draggable window per category (Combat, Movement, Render, Misc, Presets).
-Click a module to turn it on (the row turns blue), click the small **>** arrow for its settings.
-Every module has a **Reset settings** row, and there is a **Reset all settings** button.
-Hold **C** to zoom (changeable in Options > Controls > Key Binds > Nitro Client).
+Press **Right Shift**. Categories on the left, a **search bar** on top, module cards in the middle.
+Click a card to turn the module on (it turns blue), click the small **>** on a card for its settings.
+Every module has a **Reset** button, and the sidebar has **Reset all**. The **Presets** tab has PvP and Building
+setups plus 3 slots to save your own.
 
 ## Modules
-**Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem (swaps in a totem when you are low or one pops), Mace Utility, Reach, Hitbox, No Hit Delay, W-Tap, Criticals, Velocity
+**Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Mace Utility, D-Tap (crystal double tap), Reach, Hitbox, No Hit Delay, W-Tap, Criticals, Velocity
 **Movement:** Fly, Free Cam, Auto Sprint, No Fall, Auto Bridge
-**Render:** HUD (coordinates, FPS, ping), X-Ray, ESP, Storage ESP, Health Bars, Zoom, Fullbright
+**Render:** HUD (coordinates, FPS, ping), X-Ray, ESP, Storage ESP, Health Bars, Fullbright
 **Misc:** Performance, Fast Place
-**Presets:** built-in PvP and Building, plus 3 save slots for your own setups.
 
 ## Notes
 - Reach is also checked by the server. In singleplayer it matches the slider; elsewhere the server's own limit decides.
 - Free Cam stays inside the area your render distance loads, because the server only sends chunks around your body.
-- Criticals and Velocity only affect your own game; servers with anti-cheat will reject them.
+- Kill Aura only hits inside your real reach (3 blocks in vanilla). Turn on Reach to hit from further away.
+- Velocity only changes what your own game does; servers with anti-cheat may still move you.

@@ -7,9 +7,8 @@ import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Util;
-import dev.nitroclient.modules.combat.Criticals;
+import dev.nitroclient.modules.combat.DTap;
 import dev.nitroclient.modules.combat.WTap;
-import dev.nitroclient.modules.render.Zoom;
 import dev.nitroclient.ui.ClickGuiScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -29,7 +28,6 @@ public class NitroClient implements ClientModInitializer {
     public static final String MOD_ID = "nitroclient";
 
     private static KeyMapping menuKey;
-    private static KeyMapping zoomKey;
     private static final Map<Module, KeyMapping> TOGGLE_KEYS = new LinkedHashMap<>();
 
     @Override
@@ -42,9 +40,6 @@ public class NitroClient implements ClientModInitializer {
 
         menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.nitroclient.menu", Compat.keyboard(), InputConstants.KEY_RSHIFT, category));
-
-        zoomKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.nitroclient.zoom", Compat.keyboard(), InputConstants.KEY_C, category));
 
         for (Module module : ModuleManager.all()) {
             KeyMapping key = KeyMappingHelper.registerKeyMapping(
@@ -71,9 +66,9 @@ public class NitroClient implements ClientModInitializer {
 
         // ---- attack hook for W-Tap ----
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            Criticals criticals = ModuleManager.get(Criticals.class);
-            if (criticals != null && criticals.isEnabled()) {
-                criticals.onAttack(player, entity);
+            DTap dTap = ModuleManager.get(DTap.class);
+            if (dTap != null && dTap.isEnabled()) {
+                dTap.onAttack(player, entity);
             }
             WTap wTap = ModuleManager.get(WTap.class);
             if (wTap != null && wTap.isEnabled()) {
@@ -92,17 +87,6 @@ public class NitroClient implements ClientModInitializer {
         while (menuKey.consumeClick()) {
             if (client.gui.screen() == null) {
                 client.gui.setScreen(new ClickGuiScreen());
-            }
-        }
-        Zoom zoom = ModuleManager.get(Zoom.class);
-        if (zoom != null) {
-            if (zoomKey.isDown() && client.gui.screen() == null) {
-                if (!zoom.isEnabled()) {
-                    zoom.setEnabled(true);
-                    zoom.setHeldByKey(true);
-                }
-            } else if (zoom.heldByKey()) {
-                zoom.setEnabled(false);
             }
         }
         for (Map.Entry<Module, KeyMapping> entry : TOGGLE_KEYS.entrySet()) {

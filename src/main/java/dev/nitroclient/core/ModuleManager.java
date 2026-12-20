@@ -4,6 +4,7 @@ import dev.nitroclient.modules.combat.AimAssist;
 import dev.nitroclient.modules.combat.AutoClicker;
 import dev.nitroclient.modules.combat.AutoTotem;
 import dev.nitroclient.modules.combat.Criticals;
+import dev.nitroclient.modules.combat.DTap;
 import dev.nitroclient.modules.combat.Hitbox;
 import dev.nitroclient.modules.combat.KillAura;
 import dev.nitroclient.modules.combat.MaceUtility;
@@ -25,7 +26,6 @@ import dev.nitroclient.modules.render.HealthBars;
 import dev.nitroclient.modules.render.HudModule;
 import dev.nitroclient.modules.render.StorageEsp;
 import dev.nitroclient.modules.render.XRay;
-import dev.nitroclient.modules.render.Zoom;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -56,6 +56,7 @@ public final class ModuleManager {
         add(new Criticals());
         add(new Velocity());
         add(new MaceUtility());
+        add(new DTap());
         // Movement
         add(new Fly());
         add(new FreeCam());
@@ -69,7 +70,6 @@ public final class ModuleManager {
         add(new Fullbright());
         add(new StorageEsp());
         add(new HealthBars());
-        add(new Zoom());
         // Misc
         add(new Performance());
         add(new FastPlace());

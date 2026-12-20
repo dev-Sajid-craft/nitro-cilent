@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
  * - After a pop: when the offhand is empty (a totem was just used), another totem is moved in.
  */
 public class AutoTotem extends Module {
-    private final Setting lowHealth = toggleSetting("Swap on low health", true);
+    private final Setting lowHealth = toggleSetting("Swap on low health", false);
     private final Setting hearts = number("Health (hearts)", 4.0, 0.5, 10.0, 0.5);
     private final Setting refillAfterPop = toggleSetting("Refill after a pop", true);
     private final Setting replaceOffhand = toggleSetting("Always replace offhand item", false);
