@@ -66,29 +66,21 @@ jobs:
           name: jar
           path: dist
 
-      - name: Publish one release per version
+      - name: Publish one release with every version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -la dist
+          ls -la dist old-builds
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          # Rebuilds of the same version replace that release only; other versions stay untouched.
-          gh release delete "v$VERSION" --yes --cleanup-tag 2>/dev/null || true
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$VERSION" dist/*.jar --latest \
-            --title "Nitro Client $VERSION" \
-            --notes "Nitro Client $VERSION: one jar that works on Minecraft 26.2 and 26.3 (Fabric). Put it in your mods folder together with the Fabric API for your version (0.165.0+26.3 for 26.3, 0.161.2+26.2 for 26.2). Older versions are listed under Releases."
-
-      - name: Keep the old 1.0.0 build as its own release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false \
-              --title "Nitro Client 1.0.0 (old build)" \
-              --notes "First working build for Minecraft 26.3 (Fabric): old menu, includes Anti Miss Click. Needs Fabric API 0.165.0+26.3."
-          fi
+          # One release holds all versions: the newest jar first, then the older ones from old-builds/.
+          for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          done
+          OLD=$(ls old-builds/*.jar | sort -r)
+          gh release create "v$VERSION" dist/*.jar $OLD --latest \
+            --title "Nitro Client $VERSION (all versions)" \
+            --notes-file release-notes.md
 
       - name: Copy jars to the jar branch
         run: |

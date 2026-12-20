@@ -6,7 +6,7 @@ Public servers ban hacked clients, so use it responsibly. There is no anti-cheat
 Made by **Sajid (dev-Sajid-craft)** with **Claude (Anthropic)**.
 
 ## Downloads
-See [Releases](../../releases). **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
+See [Releases](../../releases): one page with every version, newest first. **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
 
 | Minecraft | Fabric API |
 |---|---|
@@ -14,7 +14,7 @@ See [Releases](../../releases). **One jar works on Minecraft 26.2 and 26.3** (`n
 | 26.2 | 0.161.2+26.2 |
 
 Needs Java 25 and Fabric Loader 0.19.5+. Put the jar and Fabric API in your `mods` folder.
-Older versions (1.0.0 to 1.0.3) are still available under Releases.
+The release page also lists the older versions (1.0.3 and 1.0.2) below the newest one.
 
 ## Menu
 Press **Right Shift**. Categories on the left, a **search bar** on top, module cards in the middle.
