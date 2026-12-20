@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * strength 1.0) it locks straight onto the target and keeps following it every frame.
  */
 public class AimAssist extends Module {
-    private final Setting range = number("Range", 4.5, 1.0, 8.0, 0.5);
+    private final Setting range = number("Range", 5.0, 1.0, 8.0, 0.5);
     private final Setting fov = number("FOV", 360, 10, 360, 10);
     private final Setting strength = number("Strength", 1.0, 0.05, 1.0, 0.05);
     private final Setting aimHeight = number("Aim height", 0.85, 0.1, 1.0, 0.05);

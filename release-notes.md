@@ -1,0 +1,21 @@
+All Nitro Client versions in one place. Newest first. Put the jar in your `mods` folder together with Fabric API (0.165.0+26.3 for Minecraft 26.3, 0.161.2+26.2 for 26.2). Needs Java 25 and Fabric Loader 0.19.5+.
+
+For singleplayer, your own servers and PvP-bot practice. Public servers may ban hacked clients.
+
+## 1.0.4 (newest) - `nitroclient-1.0.4.jar`
+One jar for **Minecraft 26.2 and 26.3**.
+- New menu: category list, search bar, module cards (blue when on), Presets tab (PvP, Building, 3 save slots)
+- Criticals rewritten (no special packets, no more kicks): aim, hold attack, the hit lands as a full-strength critical
+- Kill Aura: attacks at the end of the tick and only inside your real reach, so hits deal damage
+- New: D-Tap (crystal PvP double tap)
+- Velocity: chance setting and better knockback detection
+- Zoom removed, Auto Totem back to the old behavior by default, longer default ranges (Reach 4.0)
+
+## 1.0.3 - `nitroclient-mc26.3-1.0.3.jar` (26.3) and `nitroclient-mc26.2-1.0.3.jar` (26.2)
+- New: Fast Place, Criticals, Velocity, Mace Utility, Storage ESP, Health Bars, Zoom, Presets, HUD ping
+- Auto Totem low-health swap, X-Ray defaults (coal and iron on), Reach in singleplayer, Free Cam range limit
+- Credits added (Sajid and Claude)
+
+## 1.0.2 - `nitroclient-1.0.2.jar` (26.3 only)
+- Wurst-style menu (click or arrow for settings), Fly, Reach, Kill Aura, Shield Breaker, Auto Totem, ESP, Fullbright, Auto Sprint
+- Reworked Free Cam, X-Ray, Hitbox (F3+B boxes) and Aim Assist (360 degrees)

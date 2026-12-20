@@ -2,10 +2,12 @@ package dev.nitroclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.nitroclient.core.Canvas;
+import dev.nitroclient.core.Compat;
 import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Util;
+import dev.nitroclient.modules.combat.DTap;
 import dev.nitroclient.modules.combat.WTap;
 import dev.nitroclient.ui.ClickGuiScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -37,11 +39,11 @@ public class NitroClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
         menuKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.nitroclient.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
+                new KeyMapping("key.nitroclient.menu", Compat.keyboard(), InputConstants.KEY_RSHIFT, category));
 
         for (Module module : ModuleManager.all()) {
             KeyMapping key = KeyMappingHelper.registerKeyMapping(
-                    new KeyMapping("key.nitroclient.toggle." + module.id(), InputConstants.Type.KEYBOARD,
+                    new KeyMapping("key.nitroclient.toggle." + module.id(), Compat.keyboard(),
                             InputConstants.UNKNOWN.getValue(), category));
             TOGGLE_KEYS.put(module, key);
         }
@@ -64,6 +66,10 @@ public class NitroClient implements ClientModInitializer {
 
         // ---- attack hook for W-Tap ----
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            DTap dTap = ModuleManager.get(DTap.class);
+            if (dTap != null && dTap.isEnabled()) {
+                dTap.onAttack(player, entity);
+            }
             WTap wTap = ModuleManager.get(WTap.class);
             if (wTap != null && wTap.isEnabled()) {
                 wTap.onAttack(player);

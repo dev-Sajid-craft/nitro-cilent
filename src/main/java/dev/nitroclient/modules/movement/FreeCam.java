@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 public class FreeCam extends Module {
     private final Setting speed = number("Speed", 1.0, 0.1, 5.0, 0.1);
     private final Setting fastWithSprint = toggleSetting("Sprint = 3x speed", true);
+    private final Setting limitToChunks = toggleSetting("Stay inside loaded chunks", true);
+    private final Setting maxDistance = number("Max distance", 160, 16, 256, 16);
 
     private boolean hasCamera;
     private double x;
@@ -76,6 +78,22 @@ public class FreeCam extends Module {
         yaw = camera.yRot();
         pitch = camera.xRot();
         hasCamera = true;
+        if (limitToChunks.asBool()) {
+            Util.chat("Free Cam range: " + (int) limit(mc) + " blocks (your render distance; the server only sends chunks near your body)");
+        }
+    }
+
+    /**
+     * Chunks are only loaded around your real player, so a camera that flies further than the render
+     * distance would look at empty space. This is how far the camera may go from the player.
+     */
+    private double limit(Minecraft mc) {
+        double limit = maxDistance.value();
+        if (limitToChunks.asBool()) {
+            int chunks = ((Number) mc.options.renderDistance().get()).intValue();
+            limit = Math.min(limit, Math.max(8.0, (chunks - 1) * 16.0));
+        }
+        return limit;
     }
 
     @Override
@@ -154,5 +172,16 @@ public class FreeCam extends Module {
         x += mx * step;
         y += my * step;
         z += mz * step;
+
+        // Keep the camera inside the area where chunks are actually loaded.
+        double limit = limit(mc);
+        double dx = x - mc.player.getX();
+        double dz = z - mc.player.getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (flat > limit) {
+            x = mc.player.getX() + dx / flat * limit;
+            z = mc.player.getZ() + dz / flat * limit;
+        }
+        y = Mth.clamp(y, mc.player.getY() - 256.0, mc.player.getY() + 256.0);
     }
 }

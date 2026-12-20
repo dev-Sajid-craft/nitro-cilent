@@ -23,60 +23,77 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Build
+      - name: Build (compiled against 26.3)
         run: gradle build --no-daemon
 
-      - name: Print game API shapes (diagnostic)
-        if: always()
-        continue-on-error: true
-        run: bash .github/diagnose.sh
-
-      - name: Pick the jar
+      - name: Collect the jar
         run: |
-          JAR=$(ls build/libs/nitroclient-*.jar | grep -v -- '-sources' | head -1)
-          echo "JAR=$JAR" >> "$GITHUB_ENV"
-          cp "$JAR" /tmp/nitroclient.jar
-          ls -la "$JAR"
+          mkdir -p dist
+          cp $(ls build/libs/nitroclient-*.jar | grep -v -- '-sources' | head -1) dist/
+          ls -la dist
 
-      - name: Upload jar as artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: nitroclient-jar
-          path: ${{ env.JAR }}
+          name: jar
+          path: dist/*.jar
 
-      - name: Publish as a GitHub Release
+  check-26-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+
+      # The same source must also compile against 26.2, because the one jar has to run on both versions.
+      - name: Compile against 26.2
+        run: gradle compileJava --no-daemon -Pminecraft_version=26.2 -Pfabric_version=0.161.2+26.2
+
+  publish:
+    needs: [build, check-26-2]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: dist
+
+      - name: Publish one release with every version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ls -la dist old-builds
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-          # Rebuilds of the same version replace that release only; other versions stay untouched.
-          gh release delete "v$VERSION" --yes --cleanup-tag 2>/dev/null || true
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$VERSION" "$JAR" --latest \
-            --title "Nitro Client $VERSION" \
-            --notes "Nitro Client $VERSION for Minecraft 26.3 (Fabric). Put the .jar in your mods folder together with Fabric API 0.165.0+26.3. Older versions are listed under Releases."
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # Safety check first: never delete releases unless everything for the new one exists.
+          test -f release-notes.md
+          test -n "$(ls dist/*.jar)"
+          test -n "$(ls old-builds/*.jar)"
+          # One release holds all versions: the newest jar first, then the older ones from old-builds/.
+          for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          done
+          OLD=$(ls old-builds/*.jar | sort -r)
+          gh release create "v$VERSION" dist/*.jar $OLD --latest \
+            --title "Nitro Client $VERSION (all versions)" \
+            --notes-file release-notes.md
 
-      - name: Keep the old 1.0.0 build as its own release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false --target d536d3b0a0877bb295348a6c643c76a064e6d7db \
-              --title "Nitro Client 1.0.0 (old build)" \
-              --notes "First working build for Minecraft 26.3 (Fabric): old menu, includes Anti Miss Click. Needs Fabric API 0.165.0+26.3." \
-            || gh release create v1.0.0 old-builds/nitroclient-1.0.0.jar --latest=false \
-              --title "Nitro Client 1.0.0 (old build)" \
-              --notes "First working build for Minecraft 26.3 (Fabric): old menu, includes Anti Miss Click. Needs Fabric API 0.165.0+26.3."
-          fi
-
-      - name: Copy jar to the jar branch
+      - name: Copy jars to the jar branch
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p /tmp/jars && cp dist/*.jar /tmp/jars/
           git checkout --orphan jar
           git rm -rf . >/dev/null 2>&1 || true
-          cp /tmp/nitroclient.jar "./nitroclient-$VERSION.jar"
-          git add "nitroclient-$VERSION.jar"
-          git commit -m "Built jar $VERSION"
+          cp /tmp/jars/*.jar .
+          git add ./*.jar
+          git commit -m "Built jars $VERSION"
           git push -f origin jar

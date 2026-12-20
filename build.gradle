@@ -6,6 +6,7 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// One jar for Minecraft 26.2 and 26.3. The few names that differ are looked up at run time (core/Compat.java).
 base {
 	archivesName = project.archives_base_name
 }
@@ -24,9 +25,10 @@ dependencies {
 
 processResources {
 	inputs.property "version", project.version
+	inputs.property "mc_range", project.mc_range
 
 	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+		expand "version": inputs.properties.version, "mc_range": inputs.properties.mc_range
 	}
 }
 

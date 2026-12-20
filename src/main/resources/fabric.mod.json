@@ -3,8 +3,26 @@
   "id": "nitroclient",
   "version": "${version}",
   "name": "Nitro Client",
-  "description": "Client-side utility mod: HUD, free cam, ore X-ray, aim assist, auto clicker, anti miss click, no hit delay, hitbox, W-tap, no fall, performance mode and auto bridge.",
-  "authors": ["You"],
+  "description": "A free utility client for Minecraft, made for singleplayer, your own servers and PvP bot practice. Includes a Wurst-style menu, combat helpers (Aim Assist, Kill Aura, Auto Totem, Mace Utility, Velocity, Criticals, Reach, Hitbox), movement (Fly, Free Cam, No Fall, Auto Bridge), visuals (X-Ray, ESP, Storage ESP, Health Bars, Zoom, Fullbright, HUD), Fast Place, a Performance mode and settings presets. Made by Sajid (dev-Sajid-craft) with Claude (Anthropic). Public servers may ban hacked clients, so use it responsibly.",
+  "authors": [
+    {
+      "name": "Sajid (dev-Sajid-craft)",
+      "contact": {
+        "homepage": "https://github.com/dev-Sajid-craft"
+      }
+    },
+    {
+      "name": "Claude (Anthropic)",
+      "contact": {
+        "homepage": "https://claude.ai"
+      }
+    }
+  ],
+  "contact": {
+    "homepage": "https://github.com/dev-Sajid-craft/nitro-cilent",
+    "sources": "https://github.com/dev-Sajid-craft/nitro-cilent",
+    "issues": "https://github.com/dev-Sajid-craft/nitro-cilent/issues"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
@@ -18,7 +36,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.19.5",
-    "minecraft": ">=26.3 <26.4",
+    "minecraft": "${mc_range}",
     "java": ">=25",
     "fabric-api": "*"
   }

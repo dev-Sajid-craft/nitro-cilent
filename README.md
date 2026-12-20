@@ -1,22 +1,35 @@
 # Nitro Client
 
-Fabric client mod for Minecraft Java **26.3** (Java 25, Fabric Loader 0.19.5+, Fabric API 0.165.0+26.3).
+A free utility client for Minecraft Java (Fabric), made for **singleplayer, your own server and PvP-bot practice**.
+Public servers ban hacked clients, so use it responsibly. There is no anti-cheat bypass in this client.
 
-**Downloads:** see [Releases](../../releases) — the newest version (1.0.2) is on top, the old 1.0.0 build is still there (also in `old-builds/`).
-Meant for singleplayer, your own server and PvP-bot testing. Most public servers ban these modules.
+Made by **Sajid (dev-Sajid-craft)** with **Claude (Anthropic)**.
+
+## Downloads
+See [Releases](../../releases): one page with every version, newest first. **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
+
+| Minecraft | Fabric API |
+|---|---|
+| 26.3 | 0.165.0+26.3 |
+| 26.2 | 0.161.2+26.2 |
+
+Needs Java 25 and Fabric Loader 0.19.5+. Put the jar and Fabric API in your `mods` folder.
+The release page also lists the older versions (1.0.3 and 1.0.2) below the newest one.
 
 ## Menu
-Press **Right Shift**. One draggable window per category (Combat, Movement, Render, Misc).
-Left-click = on/off, right-click = settings, mouse wheel = scroll, drag title = move.
-Every module has a **Reset settings** row, and there is a **Reset all settings** button.
+Press **Right Shift**. Categories on the left, a **search bar** on top, module cards in the middle.
+Click a card to turn the module on (it turns blue), click the small **>** on a card for its settings.
+Every module has a **Reset** button, and the sidebar has **Reset all**. The **Presets** tab has PvP and Building
+setups plus 3 slots to save your own.
 
 ## Modules
-**Combat:** Aim Assist (360 degrees, locks on), Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Reach, Hitbox (F3+B boxes and optional expand), No Hit Delay, W-Tap
+**Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Mace Utility, D-Tap (crystal double tap), Reach, Hitbox, No Hit Delay, W-Tap, Criticals, Velocity
 **Movement:** Fly, Free Cam, Auto Sprint, No Fall, Auto Bridge
-**Render:** HUD, X-Ray (optimised scan), ESP, Fullbright
-**Misc:** Performance
+**Render:** HUD (coordinates, FPS, ping), X-Ray, ESP, Storage ESP, Health Bars, Fullbright
+**Misc:** Performance, Fast Place
 
 ## Notes
-- There is no anti-cheat bypass in this client.
-- Reach is also checked by the server (about 4 blocks on vanilla), Fly is only accepted where flight is allowed.
-- Install: put the jar in `mods/` together with Fabric API.
+- Reach is also checked by the server. In singleplayer it matches the slider; elsewhere the server's own limit decides.
+- Free Cam stays inside the area your render distance loads, because the server only sends chunks around your body.
+- Kill Aura only hits inside your real reach (3 blocks in vanilla). Turn on Reach to hit from further away.
+- Velocity only changes what your own game does; servers with anti-cheat may still move you.
