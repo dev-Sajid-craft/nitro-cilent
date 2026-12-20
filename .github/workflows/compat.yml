@@ -41,27 +41,5 @@ jobs:
         continue-on-error: true
         run: |
           JAR=$(find "$HOME/.gradle" -name 'minecraft-merged-deobf-*.jar' | head -1)
-          show() { echo "===== $1 ====="; javap -p -cp "$JAR" "$1" 2>&1 | grep -E "${2:-.}" | cut -c1-220; }
-          show net.minecraft.client.multiplayer.ClientPacketListener 'handleSetEntityMotion|getPlayerInfo|public .* send\(|getConnection|getLevel\(\)'
-          show net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket 'public'
-          show net.minecraft.world.entity.Entity 'lerpMotion|isFalling|onGround\(\)|setOnGround|fallDistance|getBlockPosBelowThatAffectsMyMovement'
-          show net.minecraft.world.entity.player.Player 'isSprinting|isCrouching'
-          show net.minecraft.client.multiplayer.PlayerInfo 'getLatency|getProfile|getTabListDisplayName'
-          show net.minecraft.client.Minecraft 'getSingleplayerServer|getConnection|levelRenderer|isLocalServer'
-          show net.minecraft.server.MinecraftServer 'public .* (getPlayerList|execute|submit)\\('
-          show net.minecraft.server.players.PlayerList 'getPlayer\\('
-          show net.minecraft.client.renderer.LevelRenderer 'needsUpdate|allChanged|setSectionDirty|setBlocksDirty'
-          show net.minecraft.world.level.chunk.LevelChunk 'getBlockEntities|getBlockEntity'
-          show net.minecraft.world.level.block.entity.BlockEntity 'getBlockPos|getType|getBlockState'
-          show net.minecraft.world.level.block.entity.ChestBlockEntity 'class'
-          show net.minecraft.world.level.block.entity.BlockEntityType 'CHEST|BARREL|ENDER_CHEST|SHULKER|TRAPPED|FURNACE|HOPPER|DISPENSER|DROPPER'
-          show net.minecraft.world.item.Items 'MACE|TOTEM'
-          show net.minecraft.client.OptionInstance 'public .* (set|get)\\('
-          show net.minecraft.client.Options 'fov\\(|sensitivity|smoothCamera|cinematic'
-          show net.minecraft.network.protocol.game.ServerboundMovePlayerPacket 'public|class'
-          show 'net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos' 'public'
-          show net.minecraft.world.entity.LivingEntity 'getHealth|getMaxHealth|hurtTime|hurtDuration|getAbsorptionAmount'
-          show net.minecraft.client.multiplayer.ClientLevel 'getChunkSource|getEntity\\(|players\\(\\)'
-          show net.minecraft.client.multiplayer.ClientChunkCache 'getChunk|getChunkNow|storage|updateViewCenter'
-          show net.minecraft.client.multiplayer.MultiPlayerGameMode 'public .*(attack|useItemOn|useItem\\()'
-          show net.minecraft.client.player.LocalPlayer 'connection|input|isSprintingBlocked|setSprinting'
+          show() { echo "===== $1 ====="; javap -p -cp "$JAR" "$1" 2>&1 | grep -E "${2:-.}" | cut -c1-200; }
+          show net.minecraft.client.gui.GuiGraphicsExtractor 'public'
