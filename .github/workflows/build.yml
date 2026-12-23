@@ -1,8 +1,8 @@
-name: Build jar
+name: Build 1.21.11
 
 on:
   push:
-    branches: [main]
+    branches: [mc-1.21.11]
   workflow_dispatch:
 
 permissions:
@@ -23,77 +23,17 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Build (compiled against 26.3)
+      - name: Build for 1.21.11
         run: gradle build --no-daemon
 
-      - name: Collect the jar
+      # Prints the signatures listed in tools/api-classes.txt, to help fix compile errors.
+      - name: Show API shapes
+        if: always()
         run: |
-          mkdir -p dist
-          cp $(ls build/libs/nitroclient-*.jar | grep -v -- '-sources' | head -1) dist/
-          ls -la dist
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jar
-          path: dist/*.jar
-
-  check-26-2:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.6.0
-
-      # The same source must also compile against 26.2, because the one jar has to run on both versions.
-      - name: Compile against 26.2
-        run: gradle compileJava --no-daemon -Pminecraft_version=26.2 -Pfabric_version=0.161.2+26.2
-
-  publish:
-    needs: [build, check-26-2]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: jar
-          path: dist
-
-      - name: Publish one release with every version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ls -la dist old-builds
-          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          # Safety check first: never delete releases unless everything for the new one exists.
-          test -f release-notes.md
-          test -n "$(ls dist/*.jar)"
-          test -n "$(ls old-builds/*.jar)"
-          # One release holds all versions: the newest jar first, then the older ones from old-builds/.
-          for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
-            gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          done
-          OLD=$(ls old-builds/*.jar | sort -r)
-          gh release create "v$VERSION" dist/*.jar $OLD --latest \
-            --title "Nitro Client $VERSION (all versions)" \
-            --notes-file release-notes.md
-
-      - name: Copy jars to the jar branch
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          mkdir -p /tmp/jars && cp dist/*.jar /tmp/jars/
-          git checkout --orphan jar
-          git rm -rf . >/dev/null 2>&1 || true
-          cp /tmp/jars/*.jar .
-          git add ./*.jar
-          git commit -m "Built jars $VERSION"
-          git push -f origin jar
+          [ -f tools/api-classes.txt ] || exit 0
+          CP=$(find .gradle ~/.gradle -name '*.jar' -path '*minecraft*' | grep -v sources | tr '\n' ':')
+          while read -r cls pat; do
+            [ -z "$cls" ] && continue
+            echo "=== $cls"
+            javap -cp "$CP" -p "$cls" | grep -E "${pat:-.}" || echo "(nothing)"
+          done < tools/api-classes.txt
