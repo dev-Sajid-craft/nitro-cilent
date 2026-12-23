@@ -27,6 +27,11 @@ public class NitroClient implements ClientModInitializer {
     public static final String MOD_ID = "nitroclient";
 
     private static KeyMapping menuKey;
+
+    /** The key bound to the menu in Options > Controls (Right Ctrl by default). */
+    public static KeyMapping menuKey() {
+        return menuKey;
+    }
     private static final Map<Module, KeyMapping> TOGGLE_KEYS = new LinkedHashMap<>();
 
     @Override
@@ -38,7 +43,7 @@ public class NitroClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
         menuKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.nitroclient.menu", Compat.keyboard(), InputConstants.KEY_RSHIFT, category));
+                new KeyMapping("key.nitroclient.menu", Compat.keyboard(), InputConstants.KEY_RCONTROL, category));
 
         for (Module module : ModuleManager.all()) {
             KeyMapping key = KeyMappingHelper.registerKeyMapping(

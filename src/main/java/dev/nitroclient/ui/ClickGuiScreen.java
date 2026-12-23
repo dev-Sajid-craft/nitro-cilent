@@ -1,6 +1,6 @@
 package dev.nitroclient.ui;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import dev.nitroclient.NitroClient;
 import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
@@ -850,7 +850,8 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_RSHIFT) {
+        // Close with the same key that opens the menu (set in Options > Controls).
+        if (NitroClient.menuKey().matches(event)) {
             this.onClose();
             return true;
         }

@@ -17,7 +17,7 @@ Needs Java 25 and Fabric Loader 0.19.5+. Put the jar and Fabric API in your `mod
 The release page also lists the older versions (1.0.3 and 1.0.2) below the newest one.
 
 ## Menu
-Press **Right Shift**. Categories on the left, a **search bar** on top, module cards in the middle.
+Press **Right Ctrl** (change it in Options > Controls > Key Binds > Nitro Client). Categories on the left, a **search bar** on top, module cards in the middle.
 Click a card to turn the module on (it turns blue), click the small **>** on a card for its settings.
 Every module has a **Reset** button, and the sidebar has **Reset all**. The **Presets** tab has PvP and Building
 setups plus 3 slots to save your own.
