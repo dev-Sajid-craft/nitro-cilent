@@ -8,6 +8,7 @@ import net.minecraft.class_315;
 public final class Keys {
     private static final String CATEGORY = "Nitro Client";
     public static class_304[] keys;
+    public static class_304 menu;
 
     @SuppressWarnings("unchecked")
     public static void register(class_315 options) {
@@ -19,7 +20,9 @@ public final class Keys {
         for (int i = 0; i < keys.length; i++) keys[i] = new class_304("Nitro " + modules[i].title, -1, CATEGORY);
         java.lang.reflect.Field all = Reflect.field(class_315.class, "field_1839");
         class_304[] before = (class_304[]) Reflect.get(options, all);
-        class_304[] after = Arrays.copyOf(before, before.length + keys.length);
+        class_304[] after = Arrays.copyOf(before, before.length + keys.length + 1);
+        menu = new class_304("Open Nitro Menu", 344, CATEGORY); // Right Shift by default
+        after[before.length + keys.length] = menu;
         System.arraycopy(keys, 0, after, before.length, keys.length);
         Reflect.set(options, all, after);
     }

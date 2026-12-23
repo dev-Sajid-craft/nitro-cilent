@@ -31,6 +31,9 @@ public final class Client {
         for (int i = 0; i < modules.length; i++) {
             while (Keys.keys[i].method_1436()) toggle(modules[i]);
         }
+        while (Keys.menu.method_1436()) {
+            if (mc.field_1755 == null) mc.method_1507(new MenuScreen(mc));
+        }
         sinceAttack++;
         if (wtapTicks > 0) forward(false);
         if (Module.NO_HIT_DELAY.on) setInt("field_1771", 0);
@@ -99,7 +102,7 @@ public final class Client {
         p.method_18800(v.field_1352 * h, v.field_1351 * Settings.velocityVertical / 100.0, v.field_1350 * h);
     }
 
-    private static void toggle(Module m) {
+    static void toggle(Module m) {
         m.on = !m.on;
         if (m == Module.FULLBRIGHT && !m.on && fullbrightAdded) {
             mc.field_1724.method_6016(class_1294.field_5925);
