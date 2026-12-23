@@ -1,7 +1,7 @@
 package dev.nitroclient.modules.misc;
 
 import dev.nitroclient.core.Module;
-import dev.nitroclient.core.Reflect;
+import dev.nitroclient.mixin.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -26,8 +26,8 @@ public class FastPlace extends Module {
     }
 
     private static void removeDelay(Minecraft mc) {
-        if (Reflect.getNumber(mc, "rightClickDelay") > 0) {
-            Reflect.setNumber(mc, 0, "rightClickDelay");
+        if (((MinecraftAccessor) mc).nitroclient$getRightClickDelay() > 0) {
+            ((MinecraftAccessor) mc).nitroclient$setRightClickDelay(0);
         }
     }
 }

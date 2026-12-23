@@ -35,7 +35,7 @@ public class AutoClicker extends Module {
 
     @Override
     public void onEndTick(Minecraft mc) {
-        if (mc.gui.screen() != null || (holdOnly.asBool() && !mc.options.keyAttack.isDown())) {
+        if (mc.screen != null || (holdOnly.asBool() && !mc.options.keyAttack.isDown())) {
             accumulator = 0;
             return;
         }

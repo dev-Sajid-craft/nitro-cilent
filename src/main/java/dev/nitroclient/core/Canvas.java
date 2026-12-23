@@ -1,7 +1,7 @@
 package dev.nitroclient.core;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * Thin wrapper around the game's GUI drawing object. If a future Minecraft version renames
@@ -9,9 +9,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * Colors are ARGB (0xAARRGGBB).
  */
 public final class Canvas {
-    private final GuiGraphicsExtractor graphics;
+    private final GuiGraphics graphics;
 
-    public Canvas(GuiGraphicsExtractor graphics) {
+    public Canvas(GuiGraphics graphics) {
         this.graphics = graphics;
     }
 
@@ -20,11 +20,11 @@ public final class Canvas {
     }
 
     public void outline(int x, int y, int width, int height, int argb) {
-        graphics.outline(x, y, width, height, argb);
+        graphics.renderOutline(x, y, width, height, argb);
     }
 
     public void text(String text, int x, int y, int argb) {
-        graphics.text(Minecraft.getInstance().font, text, x, y, argb, true);
+        graphics.drawString(Minecraft.getInstance().font, text, x, y, argb, true);
     }
 
     public int textWidth(String text) {

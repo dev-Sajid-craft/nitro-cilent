@@ -70,7 +70,7 @@ public class FreeCam extends Module {
             setEnabled(false);
             return;
         }
-        Camera camera = mc.gameRenderer.mainCamera();
+        Camera camera = mc.gameRenderer.getMainCamera();
         Vec3 pos = camera.position();
         x = prevX = pos.x;
         y = prevY = pos.y;
@@ -115,7 +115,7 @@ public class FreeCam extends Module {
         boolean up = false;
         boolean down = false;
         boolean sprint = false;
-        if (mc.gui.screen() == null) {
+        if (mc.screen == null) {
             // Read what the keyboard is really doing, then hide it from the player below.
             Util.resyncKeys();
             fwd = mc.options.keyUp.isDown();

@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 
-    @Inject(method = "handleSetEntityMotion", at = @At("TAIL"), require = 0)
+    @Inject(method = "handleSetEntityMotion", at = @At("TAIL"))
     private void nitroclient$velocity(ClientboundSetEntityMotionPacket packet, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !mc.isSameThread() || packet.id() != mc.player.getId()) {
+        if (mc.player == null || !mc.isSameThread() || packet.getId() != mc.player.getId()) {
             return;
         }
         Velocity velocity = ModuleManager.get(Velocity.class);

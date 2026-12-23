@@ -26,12 +26,7 @@ jobs:
       - name: Build for 1.21.11
         run: gradle build --no-daemon
 
-      # Prints the signatures of the classes in tools/api-classes.txt, to help porting.
-      - name: Show API shapes
-        if: always()
-        run: |
-          CP=$(find "$PWD/.gradle" ~/.gradle -name '*.jar' | grep -v -- -sources | tr '\n' ':')
-          while read -r cls; do
-            echo "=== $cls"
-            javap -cp "$CP" "$cls" 2>&1 || javap -cp "$CP" "${cls%.*}\$${cls##*.}" 2>&1
-          done < tools/api-classes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: build/libs/*.jar

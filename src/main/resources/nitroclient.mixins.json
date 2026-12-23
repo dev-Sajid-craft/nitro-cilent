@@ -1,13 +1,14 @@
 {
-  "required": false,
+  "required": true,
   "package": "dev.nitroclient.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraMixin",
     "ClientPacketListenerMixin",
-    "EntityMixin"
+    "EntityMixin",
+    "MinecraftAccessor"
   ],
   "injectors": {
-    "defaultRequire": 0
+    "defaultRequire": 1
   }
 }

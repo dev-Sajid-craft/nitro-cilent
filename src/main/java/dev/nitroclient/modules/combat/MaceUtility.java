@@ -1,6 +1,5 @@
 package dev.nitroclient.modules.combat;
 
-import dev.nitroclient.core.Compat;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Targets;
@@ -38,7 +37,7 @@ public class MaceUtility extends Module {
     @Override
     public void onStartTick(Minecraft mc) {
         LocalPlayer p = mc.player;
-        if (mc.gui.screen() != null || p.isSpectator() || p.isDeadOrDying()) {
+        if (mc.screen != null || p.isSpectator() || p.isDeadOrDying()) {
             return;
         }
         if (p.onGround() || p.isInWater() || p.fallDistance < minFall.value()) {
@@ -75,8 +74,7 @@ public class MaceUtility extends Module {
             Targets.lookAt(p, eye, Targets.aimPoint(target, 1.0F, 0.8), 1.0F, true);
         }
         mc.gameMode.attack(p, target);
-        ItemStack held = p.getItemInHand(InteractionHand.MAIN_HAND);
-        Compat.swing(p, InteractionHand.MAIN_HAND, held);
+        p.swing(InteractionHand.MAIN_HAND);
     }
 
     private void switchBack(Minecraft mc) {

@@ -36,7 +36,7 @@ public class AimAssist extends Module {
     @Override
     public void onPreRender(Minecraft mc, float partialTick) {
         LocalPlayer p = mc.player;
-        if (mc.gui.screen() != null || p.isSpectator() || p.isDeadOrDying()) {
+        if (mc.screen != null || p.isSpectator() || p.isDeadOrDying()) {
             return;
         }
         if (onlyWhileAttacking.asBool() && !mc.options.keyAttack.isDown()) {

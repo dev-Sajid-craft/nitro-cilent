@@ -1,6 +1,5 @@
 package dev.nitroclient.modules.combat;
 
-import dev.nitroclient.core.Compat;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Targets;
@@ -60,7 +59,7 @@ public class KillAura extends Module {
         LocalPlayer p = mc.player;
         ticksSinceAttack++;
         readyToHit = false;
-        if (mc.gui.screen() != null || p.isSpectator() || p.isDeadOrDying()) {
+        if (mc.screen != null || p.isSpectator() || p.isDeadOrDying()) {
             target = null;
             return;
         }
@@ -88,7 +87,7 @@ public class KillAura extends Module {
     @Override
     public void onEndTick(Minecraft mc) {
         LocalPlayer p = mc.player;
-        if (!readyToHit || target == null || !target.isAlive() || mc.gui.screen() != null) {
+        if (!readyToHit || target == null || !target.isAlive() || mc.screen != null) {
             return;
         }
         readyToHit = false;
@@ -98,13 +97,13 @@ public class KillAura extends Module {
             return;
         }
         mc.gameMode.attack(p, target);
-        Compat.swing(p, InteractionHand.MAIN_HAND, p.getItemInHand(InteractionHand.MAIN_HAND));
+        p.swing(InteractionHand.MAIN_HAND);
         ticksSinceAttack = 0;
     }
 
     @Override
     public void onPreRender(Minecraft mc, float partialTick) {
-        if (target == null || !faceTarget.asBool() || mc.gui.screen() != null) {
+        if (target == null || !faceTarget.asBool() || mc.screen != null) {
             return;
         }
         LocalPlayer p = mc.player;

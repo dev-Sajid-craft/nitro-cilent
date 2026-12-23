@@ -6,7 +6,7 @@ import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Presets;
 import dev.nitroclient.core.Setting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -133,20 +133,20 @@ public class ClickGuiScreen extends Screen {
         return v;
     }
 
-    private void rect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+    private void rect(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
         g.fill(x1, y1, x2, y2, c(color));
     }
 
-    private void gradient(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int top, int bottom) {
+    private void gradient(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
         g.fillGradient(x1, y1, x2, y2, c(top), c(bottom));
     }
 
-    private void box(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-        g.outline(x, y, w, h, c(color));
+    private void box(GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.renderOutline(x, y, w, h, c(color));
     }
 
-    private void txt(GuiGraphicsExtractor g, String text, int x, int y, int color) {
-        g.text(this.font, text, x, y, c(color), true);
+    private void txt(GuiGraphics g, String text, int x, int y, int color) {
+        g.drawString(this.font, text, x, y, c(color), true);
     }
 
     private boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -369,12 +369,12 @@ public class ClickGuiScreen extends Screen {
     // ---- drawing --------------------------------------------------------------------------------
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         graphics.fill(0, 0, this.width, this.height, c(0x99000000));
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         long now = System.nanoTime();
         dt = clamp((now - lastNanos) / 1_000_000_000f, 0.001f, 0.05f);
         lastNanos = now;
@@ -386,7 +386,6 @@ public class ClickGuiScreen extends Screen {
 
         layout();
         stepScroll();
-        this.extractBackground(graphics, mouseX, mouseY, delta);
 
         // window with a soft shadow
         rect(graphics, winX - 2, winY - 2, winX + winW + 2, winY + winH + 2, 0x30000000);
@@ -403,7 +402,7 @@ public class ClickGuiScreen extends Screen {
         float focus = ease("search", search.isFocused() ? 1f : 0f);
         rect(graphics, boxX, winY + 5, boxX + boxW, winY + headerH - 6, 0xFF181824);
         box(graphics, boxX, winY + 5, boxW, headerH - 11, lerp(LINE, ACCENT, focus));
-        search.extractRenderState(graphics, mouseX, mouseY, delta);
+        search.render(graphics, mouseX, mouseY, delta);
 
         // close button
         boolean overClose = inside(mouseX, mouseY, winX + winW - 18, winY + 5, 14, 14);
@@ -436,7 +435,7 @@ public class ClickGuiScreen extends Screen {
         txt(graphics, fit(hint, cw), cx, winY + winH - footerH + 1, DIM);
     }
 
-    private void drawSidebar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawSidebar(GuiGraphics graphics, int mouseX, int mouseY) {
         rect(graphics, winX, winY + headerH, winX + sideW, winY + winH, SIDE);
         rect(graphics, winX + sideW - 1, winY + headerH, winX + sideW, winY + winH, LINE);
         int y = winY + headerH + 6;
@@ -464,7 +463,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     /** Module cards. Returns the module under the mouse (for the description line). */
-    private Module drawGrid(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private Module drawGrid(GuiGraphics graphics, int mouseX, int mouseY) {
         List<Module> mods = visibleModules();
         if (mods.isEmpty()) {
             txt(graphics, "No module found.", cx + 4, cy + 4, DIM);
@@ -518,7 +517,7 @@ public class ClickGuiScreen extends Screen {
         return hovered;
     }
 
-    private void drawSwitch(GuiGraphicsExtractor graphics, int x, int y, float t) {
+    private void drawSwitch(GuiGraphics graphics, int x, int y, float t) {
         int w = 18;
         int h = 8;
         rect(graphics, x, y, x + w, y + h, lerp(0xFF3A3A4A, ON, t));
@@ -527,7 +526,7 @@ public class ClickGuiScreen extends Screen {
         rect(graphics, kx, y + 1, kx + 6, y + h - 1, lerp(0xFFB0B0C0, 0xFFFFFFFF, t));
     }
 
-    private void drawSettings(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawSettings(GuiGraphics graphics, int mouseX, int mouseY) {
         Module m = openModule;
         int rh = rowH();
         // top bar: back, name, on/off, reset
@@ -575,7 +574,7 @@ public class ClickGuiScreen extends Screen {
         graphics.disableScissor();
     }
 
-    private void drawPresets(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawPresets(GuiGraphics graphics, int mouseX, int mouseY) {
         int rh = rowH();
         txt(graphics, "Presets", cx, cy + (rh - lineH()) / 2, ACCENT);
         List<String> labels = presetLabels();
@@ -605,7 +604,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     /** Creative-inventory style scrollbar: dark track, draggable handle. */
-    private void drawScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawScrollbar(GuiGraphics graphics, int mouseX, int mouseY) {
         int tx = cx + cw - SB;
         int ty = viewTop();
         int th = viewH();
@@ -623,7 +622,7 @@ public class ClickGuiScreen extends Screen {
         rect(graphics, tx + 1, hy + 1, tx + SB - 1, hy + 2, lerp(0xFF9AA0B8, 0xFFFFFFFF, glow));
     }
 
-    private void drawSmallButton(GuiGraphicsExtractor graphics, String label, int x, int y, int w, int h,
+    private void drawSmallButton(GuiGraphics graphics, String label, int x, int y, int w, int h,
                                  int mouseX, int mouseY, boolean active, String animKey) {
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         float hov = animKey == null ? (hover ? 1f : 0f) : ease("btn:" + animKey, hover ? 1f : 0f);
@@ -866,6 +865,6 @@ public class ClickGuiScreen extends Screen {
     @Override
     public void onClose() {
         Config.save();
-        this.minecraft.gui.setScreen(null);
+        this.minecraft.setScreen(null);
     }
 }

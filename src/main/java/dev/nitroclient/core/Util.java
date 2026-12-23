@@ -1,17 +1,15 @@
 package dev.nitroclient.core;
 
+import dev.nitroclient.mixin.MinecraftAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 
 /** Small helpers shared by the modules. */
 public final class Util {
@@ -67,65 +65,32 @@ public final class Util {
 
     /** Presses the attack button the same way a real click does (respects vanilla checks). */
     public static boolean leftClick(Minecraft mc) {
-        Method m = Reflect.method(Minecraft.class, "startAttack");
-        if (m == null) {
-            return false;
-        }
-        try {
-            m.invoke(mc);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        ((MinecraftAccessor) mc).nitroclient$startAttack();
+        return true;
     }
 
-    /** Points the game camera at the given entity. Returns false if the method was not found. */
+    /** Points the game camera at the given entity. */
     public static boolean setCameraEntity(Entity entity) {
-        Method m = Reflect.method(Minecraft.class, "setCameraEntity", Entity.class);
-        if (m == null) {
-            return false;
-        }
-        try {
-            m.invoke(mc(), entity);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        mc().setCameraEntity(entity);
+        return true;
     }
 
     /** Re-reads the physical keyboard state into every key binding (undoes setDown(false) tricks). */
     public static boolean resyncKeys() {
-        Method m = Reflect.method(KeyMapping.class, "setAll");
-        if (m == null) {
-            return false;
-        }
-        try {
-            m.invoke(null);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        KeyMapping.setAll();
+        return true;
     }
 
     /** Sets the "previous tick" rotation so the camera does not smooth over a rotation jump. */
     public static void setOldRotation(Entity entity, float yaw, float pitch) {
-        Reflect.setNumber(entity, yaw, "yRotO");
-        Reflect.setNumber(entity, pitch, "xRotO");
+        entity.yRotO = yaw;
+        entity.xRotO = pitch;
     }
 
     /** Selects a hotbar slot (0-8). */
     public static boolean selectHotbar(Minecraft mc, int slot) {
-        Object inventory = mc.player.getInventory();
-        Method m = Reflect.method(inventory.getClass(), "setSelectedSlot", int.class);
-        try {
-            if (m != null) {
-                m.invoke(inventory, slot);
-                return true;
-            }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            // fall through to the field
-        }
-        return Reflect.setNumber(inventory, slot, "selected");
+        mc.player.getInventory().setSelectedSlot(slot);
+        return true;
     }
 
     /** Tells the server the player is on the ground (used by No Fall). */
@@ -134,27 +99,7 @@ public final class Util {
         if (connection == null) {
             return false;
         }
-        try {
-            Class<?> type = Class.forName("net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$StatusOnly");
-            Object packet = null;
-            for (Constructor<?> c : type.getConstructors()) {
-                Class<?>[] p = c.getParameterTypes();
-                if (p.length == 2 && p[0] == boolean.class && p[1] == boolean.class) {
-                    packet = c.newInstance(true, false);
-                    break;
-                }
-                if (p.length == 1 && p[0] == boolean.class) {
-                    packet = c.newInstance(true);
-                    break;
-                }
-            }
-            if (packet == null) {
-                return false;
-            }
-            connection.send((Packet<?>) packet);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, false));
+        return true;
     }
 }

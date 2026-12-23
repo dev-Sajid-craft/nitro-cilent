@@ -23,7 +23,7 @@ public final class Projector {
     private int height;
 
     public void begin(Minecraft mc, int guiWidth, int guiHeight) {
-        Camera camera = mc.gameRenderer.mainCamera();
+        Camera camera = mc.gameRenderer.getMainCamera();
         Vec3 pos = camera.position();
         ex = pos.x;
         ey = pos.y;

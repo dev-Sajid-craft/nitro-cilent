@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
-    @Inject(method = "getPickRadius", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "getPickRadius", at = @At("HEAD"), cancellable = true)
     private void nitroclient$pickRadius(CallbackInfoReturnable<Float> cir) {
         Float radius = Hitbox.radiusFor((Entity) (Object) this);
         if (radius != null) {
@@ -27,7 +27,7 @@ public abstract class EntityMixin {
         }
     }
 
-    @Inject(method = "turn", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void nitroclient$turn(double yRot, double xRot, CallbackInfo ci) {
         if ((Object) this != Minecraft.getInstance().player) {
             return;

@@ -2,7 +2,6 @@ package dev.nitroclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.nitroclient.core.Canvas;
-import dev.nitroclient.core.Compat;
 import dev.nitroclient.core.Config;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
@@ -11,7 +10,7 @@ import dev.nitroclient.modules.combat.WTap;
 import dev.nitroclient.ui.ClickGuiScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -42,12 +41,12 @@ public class NitroClient implements ClientModInitializer {
         // ---- key bindings (Options > Controls > Key Binds > Nitro Client) ----
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
-        menuKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.nitroclient.menu", Compat.keyboard(), InputConstants.KEY_RCONTROL, category));
+        menuKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.nitroclient.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RCONTROL, category));
 
         for (Module module : ModuleManager.all()) {
-            KeyMapping key = KeyMappingHelper.registerKeyMapping(
-                    new KeyMapping("key.nitroclient.toggle." + module.id(), Compat.keyboard(),
+            KeyMapping key = KeyBindingHelper.registerKeyBinding(
+                    new KeyMapping("key.nitroclient.toggle." + module.id(), InputConstants.Type.KEYSYM,
                             InputConstants.UNKNOWN.getValue(), category));
             TOGGLE_KEYS.put(module, key);
         }
@@ -85,8 +84,8 @@ public class NitroClient implements ClientModInitializer {
             return;
         }
         while (menuKey.consumeClick()) {
-            if (client.gui.screen() == null) {
-                client.gui.setScreen(new ClickGuiScreen());
+            if (client.screen == null) {
+                client.setScreen(new ClickGuiScreen());
             }
         }
         for (Map.Entry<Module, KeyMapping> entry : TOGGLE_KEYS.entrySet()) {

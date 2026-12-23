@@ -42,7 +42,7 @@ public class AutoBridge extends Module {
             return;
         }
         LocalPlayer p = mc.player;
-        if (mc.gui.screen() != null || p.isSpectator() || (sneakOnly.asBool() && !p.isShiftKeyDown())) {
+        if (mc.screen != null || p.isSpectator() || (sneakOnly.asBool() && !p.isShiftKeyDown())) {
             return;
         }
 

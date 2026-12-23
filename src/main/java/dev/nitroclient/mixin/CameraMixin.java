@@ -3,8 +3,9 @@ package dev.nitroclient.mixin;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.modules.movement.FreeCam;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,23 +28,24 @@ public abstract class CameraMixin {
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);
 
-    @Inject(method = "update", at = @At("HEAD"), require = 0)
-    private void nitroclient$head(DeltaTracker tracker, CallbackInfo ci) {
+    @Inject(method = "setup", at = @At("HEAD"))
+    private void nitroclient$head(Level level, Entity entity, boolean thirdPerson, boolean mirrored, float partial,
+                                  CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if ((Object) this == mc.gameRenderer.mainCamera()) {
-            ModuleManager.preRender(mc, tracker.getGameTimeDeltaPartialTick(false));
+        if ((Object) this == mc.gameRenderer.getMainCamera()) {
+            ModuleManager.preRender(mc, partial);
         }
     }
 
-    @Inject(method = "update", at = @At("TAIL"), require = 0)
-    private void nitroclient$tail(DeltaTracker tracker, CallbackInfo ci) {
+    @Inject(method = "setup", at = @At("TAIL"))
+    private void nitroclient$tail(Level level, Entity entity, boolean thirdPerson, boolean mirrored, float partial,
+                                  CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if ((Object) this != mc.gameRenderer.mainCamera()) {
+        if ((Object) this != mc.gameRenderer.getMainCamera()) {
             return;
         }
         FreeCam freeCam = ModuleManager.get(FreeCam.class);
         if (freeCam != null && freeCam.isEnabled() && freeCam.hasCamera()) {
-            float partial = tracker.getGameTimeDeltaPartialTick(false);
             setPosition(freeCam.x(partial), freeCam.y(partial), freeCam.z(partial));
             setRotation(freeCam.yaw(), freeCam.pitch());
             detached = true;

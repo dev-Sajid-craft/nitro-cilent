@@ -4,7 +4,7 @@ import dev.nitroclient.core.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -49,7 +49,7 @@ public class AutoTotem extends Module {
         // Slot numbers of the player inventory menu: hotbar 36-44, main inventory 9-35.
         int menuSlot = slot < 9 ? slot + 36 : slot;
         // SWAP with button 40 swaps that slot with the offhand, same as pressing the offhand key over it.
-        mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, menuSlot, 40, ContainerInput.SWAP, p);
+        mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, menuSlot, 40, ClickType.SWAP, p);
         wait = DELAY_TICKS;
     }
 
