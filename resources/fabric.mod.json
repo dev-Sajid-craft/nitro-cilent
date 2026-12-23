@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "nitroclient",
+  "version": "1.0.4",
+  "name": "Nitro Client",
+  "description": "Utility client for singleplayer, your own server and PvP-bot practice. Set keys in Options > Controls.",
+  "environment": "client",
+  "mixins": ["nitroclient.mixins.json"],
+  "depends": { "fabricloader": ">=0.4.0", "minecraft": "1.14.2" }
+}

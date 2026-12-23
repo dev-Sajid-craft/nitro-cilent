@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "nitro114.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["NitroOptionsMixin", "NitroTickMixin", "NitroFrameMixin", "NitroAttackMixin", "NitroVelocityMixin"]
+}
