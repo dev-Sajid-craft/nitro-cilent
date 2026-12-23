@@ -38,7 +38,7 @@ public final class Util {
     public static void chat(String message) {
         Minecraft mc = mc();
         if (mc.player != null) {
-            mc.player.sendSystemMessage(Component.literal("\u00a7b[NitroClient] \u00a7f" + message));
+            mc.player.displayClientMessage(Component.literal("\u00a7b[NitroClient] \u00a7f" + message), false);
         }
     }
 
