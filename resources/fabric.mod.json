@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "larppvp",
+  "version": "1.0.0",
+  "name": "LARP PVP",
+  "description": "Auto sprint, low fire, motion blur, FPS, coordinates, ping, CPS and keystrokes. Set the keys in Options > Controls.",
+  "environment": "client",
+  "mixins": ["larppvp.mixins.json"],
+  "depends": { "fabricloader": ">=0.4.0", "minecraft": "1.14.2" }
+}
