@@ -52,3 +52,14 @@ jar {
 		rename { "${it}_${inputs.properties.archivesName}" }
 	}
 }
+
+// In-game tests: starts the real game, opens a world and checks every module (run: gradle runClientGameTest).
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "nitroclient-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
