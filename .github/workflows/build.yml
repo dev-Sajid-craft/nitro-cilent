@@ -26,14 +26,12 @@ jobs:
       - name: Build for 1.21.11
         run: gradle build --no-daemon
 
-      # Prints the signatures listed in tools/api-classes.txt, to help fix compile errors.
+      # Prints the signatures of the classes in tools/api-classes.txt, to help porting.
       - name: Show API shapes
         if: always()
         run: |
-          [ -f tools/api-classes.txt ] || exit 0
-          CP=$(find .gradle ~/.gradle -name '*.jar' -path '*minecraft*' | grep -v sources | tr '\n' ':')
-          while read -r cls pat; do
-            [ -z "$cls" ] && continue
+          CP=$(find "$PWD/.gradle" ~/.gradle -name '*.jar' | grep -v -- -sources | tr '\n' ':')
+          while read -r cls; do
             echo "=== $cls"
-            javap -cp "$CP" -p "$cls" | grep -E "${pat:-.}" || echo "(nothing)"
+            javap -cp "$CP" "$cls" 2>&1 || javap -cp "$CP" "${cls%.*}\$${cls##*.}" 2>&1
           done < tools/api-classes.txt
