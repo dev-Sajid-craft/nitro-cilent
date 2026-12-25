@@ -5,6 +5,9 @@ Public servers ban hacked clients, so use it responsibly. There is no anti-cheat
 
 Made by **Sajid (dev-Sajid-craft)** with **Claude (Anthropic)**.
 
+## Rust edition (Horizon)
+A port for the Rust edition of Minecraft lives in [`rust/`](rust/README.md): **Nitro Client 1.0.5 (Rust edition)**, see its release page. Right Shift opens the menu there.
+
 ## Downloads
 See [Releases](../../releases): one page with every version, newest first. **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
 

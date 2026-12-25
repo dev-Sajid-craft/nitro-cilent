@@ -1,0 +1,13 @@
+id = "nitroclient"
+name = "Nitro Client"
+version = "1.0.5"
+description = "Client utility mod (Rust edition): HUD, Free Cam, X-Ray, ESP, Aim Assist, Kill Aura, Fly, Auto Totem and more. For singleplayer, your own server and PvP-bot practice."
+authors = ["Sajid (dev-Sajid-craft)", "Claude (Anthropic)"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

@@ -2,7 +2,10 @@ All Nitro Client versions in one place. Newest first. Put the jar in your `mods`
 
 For singleplayer, your own servers and PvP-bot practice. Public servers may ban hacked clients.
 
-## 1.0.4 (newest) - `nitroclient-1.0.4.jar`
+## 1.0.5 (Rust edition) - `.hmod` for Horizon nightlies c666da0, 4d72ee1, fe2aeab
+First port to the Rust edition of Minecraft (Horizon). All 24 modules, menu on **Right Shift**. Untested in game, so it is a pre-release. Details and limits: `rust/README.md`. The Fabric jar is still 1.0.4.
+
+## 1.0.4 - `nitroclient-1.0.4.jar`
 One jar for **Minecraft 26.2 and 26.3**.
 - New menu: category list, search bar, module cards (blue when on), Presets tab (PvP, Building, 3 save slots)
 - Smoother menu: fade-in, glowing cards, eased scrolling, creative-inventory style scrollbar, bigger settings button (settings open correctly now)
