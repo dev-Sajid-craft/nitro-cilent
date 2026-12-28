@@ -1,6 +1,7 @@
 {
   "key.category.nitroclient.main": "Nitro Client",
   "key.nitroclient.menu": "Open menu",
+  "key.nitroclient.dupe": "Item Duper: copy held stack",
   "key.nitroclient.toggle.aim_assist": "Toggle Aim Assist",
   "key.nitroclient.toggle.auto_clicker": "Toggle Auto Clicker",
   "key.nitroclient.toggle.auto_totem": "Toggle Auto Totem",

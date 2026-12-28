@@ -1,40 +1,41 @@
 package dev.nitroclient.modules.misc;
 
+import dev.nitroclient.NitroClient;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.Setting;
 import dev.nitroclient.core.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
 /**
- * Copies the stack in your main hand, once per switch-on. It edits the inventory on the game's own server,
- * so it works in singleplayer and in a LAN world you host, and nowhere else.
+ * While on, the duper key (Right Alt by default) copies the stack in your main hand.
+ * In your own world it edits the inventory on the game's server. On someone else's server it can only
+ * send /give, which that server allows for operators and refuses for everyone else.
  */
 public class ItemDuper extends Module {
     private final Setting copies = number("Copies", 8, 1, 35, 1);
     private final Setting fullStacks = toggleSetting("Full stacks", true);
 
     public ItemDuper() {
-        super("Item Duper", Category.MISC, "Copies the held stack. Your own world only.");
+        super("Item Duper", Category.MISC, "Press Right Alt to copy the held stack.");
     }
 
     @Override
     public void onEnable() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            duplicate(mc);
-        }
-        setEnabled(false);
+        Util.chat("Item Duper on. Hold a stackable item and press "
+                + NitroClient.dupeKey().getTranslatedKeyMessage().getString() + ".");
     }
 
-    private void duplicate(Minecraft mc) {
+    /** Copies the held stack once. Called when the duper key is pressed. */
+    public void copy(Minecraft mc) {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null) {
-            Util.chat("Item Duper only works in singleplayer or a LAN world you host.");
+            giveByCommand(mc);
             return;
         }
         UUID id = mc.player.getUUID();
@@ -68,5 +69,20 @@ public class ItemDuper extends Module {
             int total = added;
             mc.execute(() -> Util.chat(total > 0 ? "Added " + total + " items." : "Your inventory is full."));
         });
+    }
+
+    private void giveByCommand(Minecraft mc) {
+        ItemStack held = mc.player.getMainHandItem();
+        if (held.isEmpty() || !held.isStackable()) {
+            Util.chat("Hold a stackable item first.");
+            return;
+        }
+        if (!held.getComponentsPatch().isEmpty()) {
+            Util.chat("This item has custom data that /give would lose.");
+            return;
+        }
+        int each = fullStacks.asBool() ? held.getMaxStackSize() : held.getCount();
+        mc.player.connection.sendCommand("give @s " + BuiltInRegistries.ITEM.getKey(held.getItem()) + " " + each * copies.asInt());
+        Util.chat("Sent /give. If nothing arrives, you need operator (op) on this server.");
     }
 }

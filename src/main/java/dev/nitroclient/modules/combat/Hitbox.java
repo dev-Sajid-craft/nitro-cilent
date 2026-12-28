@@ -22,6 +22,23 @@ public class Hitbox extends Module {
     /** True if this module switched the display on (so it only switches it off again if it did). */
     private boolean weTurnedItOn;
 
+    private static boolean leftoverChecked;
+
+    /**
+     * Minecraft saves the hitbox display to disk, so closing the game with this module on left the boxes
+     * showing next time. Once per game start, switch them off if the module is off.
+     */
+    public static void clearLeftover(Minecraft mc) {
+        if (leftoverChecked || !Util.inGame(mc)) {
+            return;
+        }
+        leftoverChecked = true;
+        if (!ModuleManager.isEnabled(Hitbox.class)
+                && mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
+            mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+        }
+    }
+
     public Hitbox() {
         super("Hitbox", Category.COMBAT, "Shows entity hitboxes (like F3+B). Optional: expand them.");
     }

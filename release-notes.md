@@ -2,7 +2,13 @@ All Nitro Client versions in one place. Newest first. Put the jar in your `mods`
 
 For singleplayer, your own servers and PvP-bot practice. Public servers may ban hacked clients.
 
-## 1.0.6 (newest) - `nitroclient-1.0.6.jar`
+## 1.0.7 (newest) - `nitroclient-1.0.7.jar`
+One jar for **Minecraft 26.2 and 26.3**.
+- Item Duper stays on (blue) and copies when you press **Right Alt**
+- Item Duper on multiplayer uses `/give`, which needs operator on that server
+- Fixed: hitboxes showing while the Hitbox module was off
+
+## 1.0.6 - `nitroclient-1.0.6.jar`
 One jar for **Minecraft 26.2 and 26.3**.
 - New: Anti AFK (a small step forward and back every 2 minutes while idle)
 - New: Item Duper (copies the held stack; singleplayer or a LAN world you host)
