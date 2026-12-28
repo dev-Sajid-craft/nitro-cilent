@@ -6,7 +6,7 @@ Public servers ban hacked clients, so use it responsibly. There is no anti-cheat
 Made by **Sajid (dev-Sajid-craft)** with **Claude (Anthropic)**.
 
 ## Downloads
-See [Releases](../../releases): one page with every version, newest first. **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.4.jar`).
+See [Releases](../../releases): one page with every version, newest first. **One jar works on Minecraft 26.2 and 26.3** (`nitroclient-1.0.6.jar`).
 
 | Minecraft | Fabric API |
 |---|---|
@@ -25,10 +25,12 @@ setups plus 3 slots to save your own.
 ## Modules
 **Combat:** Aim Assist, Auto Clicker, Kill Aura, Shield Breaker, Auto Totem, Mace Utility, Reach, Hitbox, No Hit Delay, W-Tap, Velocity
 **Movement:** Fly, Free Cam, Auto Sprint, No Fall, Auto Bridge
-**Render:** HUD (coordinates, FPS, ping), X-Ray, ESP, Storage ESP, Health Bars, Fullbright
-**Misc:** Performance, Fast Place
+**Render:** HUD (coordinates, FPS, ping; no client name on screen), X-Ray, ESP, Storage ESP, Health Bars, Fullbright
+**Misc:** Performance, Fast Place, Anti AFK, Item Duper
 
 ## Notes
+- Anti AFK steps forward and back every 2 minutes (adjustable) while you are idle.
+- Item Duper copies the held stack each time you switch it on. It only works in singleplayer or a LAN world you host.
 - Reach is also checked by the server. In singleplayer it matches the slider; elsewhere the server's own limit decides.
 - Free Cam stays inside the area your render distance loads, because the server only sends chunks around your body.
 - Kill Aura only hits inside your real reach (3 blocks in vanilla). Turn on Reach to hit from further away.

@@ -4,7 +4,6 @@ import dev.nitroclient.core.Canvas;
 import dev.nitroclient.core.Module;
 import dev.nitroclient.core.ModuleManager;
 import dev.nitroclient.core.Setting;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -13,15 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Watermark, coordinates, FPS and a list of the active modules. */
+/** Coordinates, FPS and a list of the active modules. */
 public class HudModule extends Module {
     private final Setting showCoords = toggleSetting("Coordinates", true);
     private final Setting showFps = toggleSetting("FPS", true);
     private final Setting showPing = toggleSetting("Ping", true);
     private final Setting showList = toggleSetting("Module list", true);
-
-    private static final String VERSION = FabricLoader.getInstance().getModContainer("nitroclient")
-            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 
     private long windowStart = System.nanoTime();
     private int frames;
@@ -55,9 +51,6 @@ public class HudModule extends Module {
         }
 
         int y = 4;
-        canvas.text("Nitro Client " + VERSION, 4, y, 0xFF55FFFF);
-        y += 11;
-
         if (showCoords.asBool()) {
             String xyz = String.format(Locale.ROOT, "XYZ %.1f / %.1f / %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
             canvas.text(xyz, 4, y, 0xFFFFFFFF);

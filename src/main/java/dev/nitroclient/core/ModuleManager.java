@@ -11,7 +11,9 @@ import dev.nitroclient.modules.combat.Reach;
 import dev.nitroclient.modules.combat.ShieldBreaker;
 import dev.nitroclient.modules.combat.Velocity;
 import dev.nitroclient.modules.combat.WTap;
+import dev.nitroclient.modules.misc.AntiAfk;
 import dev.nitroclient.modules.misc.FastPlace;
+import dev.nitroclient.modules.misc.ItemDuper;
 import dev.nitroclient.modules.misc.Performance;
 import dev.nitroclient.modules.movement.AutoBridge;
 import dev.nitroclient.modules.movement.AutoSprint;
@@ -69,6 +71,8 @@ public final class ModuleManager {
         // Misc
         add(new Performance());
         add(new FastPlace());
+        add(new AntiAfk());
+        add(new ItemDuper());
     }
 
     private static void add(Module module) {

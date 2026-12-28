@@ -2,7 +2,13 @@ All Nitro Client versions in one place. Newest first. Put the jar in your `mods`
 
 For singleplayer, your own servers and PvP-bot practice. Public servers may ban hacked clients.
 
-## 1.0.4 (newest) - `nitroclient-1.0.4.jar`
+## 1.0.6 (newest) - `nitroclient-1.0.6.jar`
+One jar for **Minecraft 26.2 and 26.3**.
+- New: Anti AFK (a small step forward and back every 2 minutes while idle)
+- New: Item Duper (copies the held stack; singleplayer or a LAN world you host)
+- The client name no longer shows on the HUD
+
+## 1.0.4 - `nitroclient-1.0.4.jar`
 One jar for **Minecraft 26.2 and 26.3**.
 - New menu: category list, search bar, module cards (blue when on), Presets tab (PvP, Building, 3 save slots)
 - Smoother menu: fade-in, glowing cards, eased scrolling, creative-inventory style scrollbar, bigger settings button (settings open correctly now)

@@ -2,7 +2,7 @@ name: Build jar
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'java-*']
   workflow_dispatch:
 
 permissions:
@@ -57,6 +57,8 @@ jobs:
 
   publish:
     needs: [build, check-26-2]
+    # Only main publishes; other branches just build.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
